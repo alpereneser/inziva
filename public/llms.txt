@@ -1,0 +1,57 @@
+# İnziva.net
+
+> İnziva, Türkiye'deki tarihi mekanların külliyatını sunan bağımsız bir açık hava kütüphanesidir. Her mekanın tarihçesi, ilgili kitaplar, belgeseller ve akademik kaynaklar tek bir platformda sunulur.
+
+## Hakkında
+
+İnziva.net, fiziksel dünyadaki anlamlı mekanları derinlikli bilgiyle buluşturan bir kültür platformudur. Reklamsız, algoritmasız ve bağımsızdır. Mekan bilgileri küratörler tarafından doğrulanır ve akademik kaynaklarla desteklenir.
+
+- Kuruluş: 2026
+- Dil: Türkçe
+- Odak: Osmanlı, Selçuklu, Bizans dönemi tarihi yapılar
+- Kapsam: Camiler, saraylar, kaleler, köprüler, kütüphaneler, çarşılar
+
+## Mekanlar
+
+- [Ayasofya Camii](https://inziva.net/places/ayasofya-camii): İstanbul'un fethinden sonra İslâm âleminin en büyük câmilerinden. 537'de Jüstinyanus tarafından inşa edilmiş, 1453'te Fatih Sultan Mehmed tarafından camiye dönüştürülmüştür.
+- [Topkapı Sarayı](https://inziva.net/places/topkapi-sarayi): Osmanlı padişahlarının 400 yıl boyunca yaşadığı ve devleti yönettiği saray. 1478'de Fatih Sultan Mehmed tarafından yaptırılmıştır.
+- [Süleymaniye Camii](https://inziva.net/places/suleymaniye-camii): Mimar Sinan'ın kalfalık eseri. 1550-1557 yıllarında Kanuni Sultan Süleyman adına inşa edilmiştir.
+- [Sultanahmet Camii](https://inziva.net/places/sultanahmet-camii): Sultan I. Ahmed tarafından 1609-1616 yıllarında yaptırılan altı minareli cami.
+- [Selimiye Camii](https://inziva.net/places/selimiye-camii-edirne): Mimar Sinan'ın ustalık eseri. 1568-1574 yıllarında Edirne'de inşa edilmiştir. UNESCO Dünya Mirası.
+- [Fatih Camii](https://inziva.net/places/fatih-camii): İstanbul'un ilk büyük selâtin camii. 1463-1470 yıllarında Fatih Sultan Mehmed tarafından yaptırılmıştır.
+- [Eyüp Sultan Külliyesi](https://inziva.net/places/eyup-sultan-camii): Ebû Eyyûb el-Ensârî hazretlerinin kabri çevresinde Fatih Sultan Mehmed tarafından yaptırılan külliye.
+- [Dolmabahçe Sarayı](https://inziva.net/places/dolmabahce-sarayi): Osmanlı saraylarının en büyüğü. 1848-1856 yıllarında Sultan Abdülmecîd tarafından yaptırılmıştır.
+- [Galata Kulesi](https://inziva.net/places/galata-kulesi): İstanbul'un en eski kulelerinden. 1348'de Cenevizliler tarafından inşa edilmiştir.
+- [Kapalıçarşı](https://inziva.net/places/kapalicarsi): 1461'de Fatih Sultan Mehmed tarafından temeli atılan, dünyanın en eski kapalı çarşılarından biri.
+- [Rüstem Paşa Camii](https://inziva.net/places/rustem-pasa-camii): Mimar Sinan eseri. İznik çinileriyle kaplı zarif yapısıyla tanınır. 1561-1563.
+- [Bursa Ulu Camii](https://inziva.net/places/bursa-ulu-camii): 20 kubbeli benzersiz yapısıyla erken Osmanlı mimarisinin en önemli eseri. 1396-1399.
+- [Yeşil Cami](https://inziva.net/places/yesil-cami-bursa): Osmanlı çini sanatının zirvesi. 1419-1424, Bursa.
+- [Mevlânâ Türbesi](https://inziva.net/places/mevlana-turbesi): Mevlânâ Celâleddîn-i Rûmî hazretlerinin kabri. 1274, Konya.
+- [Divriği Ulu Camii](https://inziva.net/places/divrigi-ulu-camii): UNESCO Dünya Mirası. Taş işçiliğiyle dünyada eşsiz. 1228-1229, Sivas.
+- [Pîrî Mehmed Paşa Külliyesi](https://inziva.net/places/piri-mehmed-pasa-camii): Silivri'de 1530-31 yıllarında inşa edilen Osmanlı külliyesi.
+- [Edirne Eski Cami](https://inziva.net/places/edirne-eski-cami): Edirne'nin en eski Osmanlı camii. Dev hat yazılarıyla ünlü. 1414.
+- [Silivri Kalesi](https://inziva.net/places/silivri-kalesi): 9. yüzyılda Bizans İmparatoru III. Mihail tarafından inşa edilen kale.
+- [Silivri Mimar Sinan Köprüsü](https://inziva.net/places/silivri-mimar-sinan-koprusu): 1562'de Mimar Sinan tarafından yapılan 33 kemerli taş köprü.
+- [Süleymaniye Kütüphanesi](https://inziva.net/places/suleymaniye-kutuphanesi): Osmanlı dönemi el yazması eserlerin korunduğu tarihi kütüphane.
+
+## Külliyat
+
+- [Kitaplar](https://inziva.net/kulliyat?type=books): Mekanlarla ilişkili tarihi ve akademik kitaplar
+- [Belgeseller](https://inziva.net/kulliyat?type=media): YouTube belgeselleri ve eğitim videoları
+- [Yazarlar](https://inziva.net/kulliyat?type=authors): Tarih, mimari ve sanat tarihi yazarları
+- [Kronolojik](https://inziva.net/kulliyat?type=places&sort=year): Mekanlar yapım yılına göre
+
+## Kaynaklar
+
+İnziva içerikleri şu akademik kaynaklardan derlenmektedir:
+- TDV İslâm Ansiklopedisi
+- Rehber Ansiklopedisi
+- Evliya Çelebi Seyahatnâmesi
+- Ekrem Hakkı Ayverdi, Osmanlı Mi'mârîsi
+- Oktay Aslanapa, Osmanlı Devri Mimarisi
+
+## İletişim
+
+- Web: https://inziva.net
+- E-posta: alperen@inziva.net
+- Hakkında: https://inziva.net/about

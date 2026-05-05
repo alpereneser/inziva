@@ -1,0 +1,50 @@
+<%# Kütüphanem — Kaydedilen mekanlar %>
+<main class="page-container">
+  <div class="page-content">
+    <header class="page-header">
+      <h1 class="page-header__title">Kütüphanem</h1>
+      <p class="page-header__desc">Kaydettiğiniz mekanlar — kişisel keşif arşiviniz.</p>
+    </header>
+
+    <% if flash[:notice] %>
+      <div class="alert alert--success" style="margin-bottom:20px"><i class="ph ph-check-circle"></i> <%= flash[:notice] %></div>
+    <% end %>
+
+    <% if @saved_places.any? %>
+      <div class="explore-grid">
+        <% @saved_places.each do |sp| %>
+          <% place = sp.place %>
+          <div class="saved-card">
+            <a href="/places/<%= place.slug %>" class="explore-card">
+              <div class="explore-card__image">
+                <% if place.image_url.present? %>
+                  <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
+                <% else %>
+                  <div class="explore-card__image-placeholder"><i class="ph ph-<%= place.category.icon %>" style="font-size:36px; color:<%= place.category.color %>"></i></div>
+                <% end %>
+                <span class="explore-card__badge" style="background:<%= place.category.color %>"><%= place.category.name %></span>
+              </div>
+              <div class="explore-card__body">
+                <h3 class="explore-card__title"><%= place.name %></h3>
+                <p class="explore-card__meta"><i class="ph ph-map-pin" style="font-size:13px"></i> <%= place.district %></p>
+                <p class="explore-card__desc"><%= place.description %></p>
+              </div>
+            </a>
+            <form action="/saved/<%= place.id %>" method="post" class="saved-card__remove">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <input type="hidden" name="_method" value="delete">
+              <button type="submit" class="saved-card__remove-btn" title="Kaldır"><i class="ph ph-x"></i></button>
+            </form>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="library-empty">
+        <i class="ph ph-heart" style="font-size:48px; color: var(--color-border)"></i>
+        <h2>Henüz mekan kaydetmediniz</h2>
+        <p>Mekan detay sayfalarında <strong>♡ Kaydet</strong> butonuna basarak mekanları kütüphanenize ekleyebilirsiniz.</p>
+        <a href="/" class="btn btn--primary" style="margin-top:12px"><i class="ph ph-compass"></i> Keşfet'e Git</a>
+      </div>
+    <% end %>
+  </div>
+</main>

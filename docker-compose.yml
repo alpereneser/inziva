@@ -1,0 +1,48 @@
+# ============================================================
+# İnziva.net — Docker Compose (Geliştirme Ortamı)
+# ============================================================
+# PostgreSQL + PostGIS ve Rails uygulamasını ayağa kaldırır.
+# Kullanım: docker compose up
+# ============================================================
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: inziva_db
+    environment:
+      POSTGRES_USER: inziva
+      POSTGRES_PASSWORD: inziva_dev_2024
+      POSTGRES_DB: inziva_development
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5434:5432"
+    volumes:
+      - inziva_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inziva"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: inziva_web
+    command: bash -c "rm -f tmp/pids/server.pid && rails server -b 0.0.0.0"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: inziva
+      DB_PASSWORD: inziva_dev_2024
+      RAILS_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  inziva_pgdata:
+  bundle_cache:

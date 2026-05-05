@@ -1,0 +1,88 @@
+<%# Hesap Ayarları — Email, Username, Şifre değiştirme %>
+<main class="page-container">
+  <div class="page-content page-content--narrow" style="max-width:520px">
+    <%# Mobil üst bar %>
+    <div class="mp-subpage-header">
+      <a href="/profile" class="mp-subpage-header__back"><i class="ph ph-arrow-left"></i></a>
+      <h2 class="mp-subpage-header__title">Hesap Ayarları</h2>
+      <div class="mp-subpage-header__spacer"></div>
+    </div>
+
+    <header class="page-header mp-subpage-header--desktop-only">
+      <h1 class="page-header__title">Hesap Ayarları</h1>
+      <p class="page-header__desc">E-posta, kullanıcı adı ve şifrenizi değiştirin.</p>
+    </header>
+
+    <% if flash[:alert] %>
+      <div class="alert" style="background:#FEF2F2; color:#8B0000; border:1px solid #FECACA; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:14px;">
+        <i class="ph ph-warning"></i> <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <form action="/profile/account" method="post" class="form">
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      <input type="hidden" name="_method" value="patch">
+
+      <%# Kullanıcı Adı %>
+      <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Kullanıcı Adı</legend>
+        <div class="form__group">
+          <label class="form__label">Kullanıcı Adı</label>
+          <div class="form__input-prefix">
+            <span>@</span>
+            <input type="text" name="username" class="form__input form__input--no-border" value="<%= @user.username %>" placeholder="kullaniciadi">
+          </div>
+          <p class="form__hint-neutral">Sadece küçük harf, rakam ve alt çizgi. Eşsiz olmalıdır.</p>
+        </div>
+      </fieldset>
+
+      <%# E-posta %>
+      <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">E-posta Adresi</legend>
+        <div class="form__group">
+          <label class="form__label">E-posta</label>
+          <input type="email" name="email" class="form__input" value="<%= @user.email %>" placeholder="ornek@email.com">
+          <p class="form__hint-neutral">E-posta değişikliği sonrası tekrar doğrulama gerekebilir.</p>
+        </div>
+      </fieldset>
+
+      <%# Şifre Değiştirme %>
+      <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Şifre Değiştir</legend>
+        <p class="form-fieldset__desc">Şifrenizi değiştirmek istemiyorsanız bu alanları boş bırakın.</p>
+        <div class="form__group">
+          <label class="form__label">Mevcut Şifre</label>
+          <input type="password" name="current_password" class="form__input" placeholder="Mevcut şifreniz">
+        </div>
+        <div class="form__group">
+          <label class="form__label">Yeni Şifre</label>
+          <input type="password" name="new_password" class="form__input" placeholder="En az 8 karakter">
+        </div>
+      </fieldset>
+
+      <div class="form__actions" style="margin-top:24px">
+        <button type="submit" class="btn btn--primary btn--full btn--lg">Değişiklikleri Kaydet</button>
+      </div>
+      <div style="text-align:center; margin-top:12px">
+        <a href="/profile" style="font-size:13px; color:var(--color-secondary)">İptal</a>
+      </div>
+    </form>
+
+    <%# Veri ve Hesap Yönetimi %>
+    <fieldset class="form-fieldset" style="margin-top:32px; border-color:#FDE68A">
+      <legend class="form-fieldset__legend" style="color:#92400E">Veri ve Hesap</legend>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <a href="/profile/export" class="btn btn--secondary" style="justify-content:flex-start">
+          <i class="ph ph-download-simple"></i> Verilerimi İndir (JSON)
+        </a>
+        <form action="/profile" method="post" data-confirm="Hesabınız ve tüm verileriniz (kaydedilen mekanlar, öneriler, katkılar) kalıcı olarak silinecektir. Bu işlem geri alınamaz." data-confirm-title="Hesabı Sil" data-confirm-btn="Evet, hesabımı sil" data-confirm-danger="true">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          <input type="hidden" name="_method" value="delete">
+          <button type="submit" class="btn btn--secondary" style="color:#8B0000; border-color:#FCA5A5; width:100%; justify-content:flex-start">
+            <i class="ph ph-trash"></i> Hesabımı Sil
+          </button>
+        </form>
+      </div>
+    </fieldset>
+  </div>
+</main>

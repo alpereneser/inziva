@@ -1,0 +1,345 @@
+<%# ============================================================
+    Mekan Öner — Teşvik edici, kolay, 3 adımlı wizard
+    ============================================================ %>
+
+<main class="suggest-page">
+  <%# Mobil üst bar %>
+  <div class="suggest-topbar">
+    <a href="/" class="suggest-topbar__back"><i class="ph ph-arrow-left"></i></a>
+    <h2 class="suggest-topbar__title">Mekan Öner</h2>
+    <div class="suggest-topbar__spacer"></div>
+  </div>
+
+  <%# Motivasyon alanı %>
+  <div class="suggest-hero">
+    <div class="suggest-hero__icon">
+      <i class="ph ph-map-pin-plus" style="font-size:36px; color:var(--color-primary)"></i>
+    </div>
+    <h1 class="suggest-hero__title">Bir mekan keşfettiniz mi?</h1>
+    <p class="suggest-hero__desc">Bildiğiniz anlamlı bir mekanı 3 adımda önerin. Külliyatın büyümesine katkıda bulunun.</p>
+  </div>
+
+  <%# Progress — Adım göstergesi %>
+  <div class="suggest-steps">
+    <div class="suggest-step suggest-step--active" id="step-dot-1">
+      <div class="suggest-step__circle">1</div>
+      <span>Mekan</span>
+    </div>
+    <div class="suggest-step__line" id="step-line-1"></div>
+    <div class="suggest-step" id="step-dot-2">
+      <div class="suggest-step__circle">2</div>
+      <span>Konum</span>
+    </div>
+    <div class="suggest-step__line" id="step-line-2"></div>
+    <div class="suggest-step" id="step-dot-3">
+      <div class="suggest-step__circle">3</div>
+      <span>Detay</span>
+    </div>
+  </div>
+
+  <% if flash[:alert] %>
+    <div class="suggest-alert"><i class="ph ph-warning"></i> <%= flash[:alert] %></div>
+  <% end %>
+
+  <%# Form %>
+  <form action="/suggest" method="post" id="suggest-form" enctype="multipart/form-data" class="suggest-form">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+
+    <%# === ADIM 1: Temel Bilgi === %>
+    <div class="suggest-panel" id="step-1">
+      <h2 class="suggest-panel__title"><i class="ph ph-buildings"></i> Ne öneriyorsunuz?</h2>
+
+      <div class="form__group">
+        <label class="form__label">Mekan Adı</label>
+        <input type="text" name="name" id="field-name" class="form__input form__input--lg" placeholder="Örn: Süleymaniye Camii, Beyazıt Kütüphanesi..." required minlength="3">
+        <div class="form__hint" id="duplicate-hint" style="display:none">
+          <i class="ph ph-warning" style="color:#B8860B"></i>
+          <span>Benzer isimde mekan mevcut. Yine de önermek ister misiniz?</span>
+        </div>
+      </div>
+
+      <div class="form__group">
+        <label class="form__label">Kategori</label>
+        <div class="suggest-categories" id="category-select">
+          <% Category.ordered.each do |cat| %>
+            <label class="suggest-cat">
+              <input type="radio" name="category" value="<%= cat.slug %>" class="suggest-cat__input">
+              <div class="suggest-cat__card">
+                <i class="ph ph-<%= cat.icon %>" style="font-size:20px"></i>
+                <span><%= cat.name %></span>
+              </div>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="suggest-nav">
+        <div></div>
+        <button type="button" class="suggest-nav__btn suggest-nav__btn--next" onclick="nextStep(2)">Devam <i class="ph ph-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <%# === ADIM 2: Konum === %>
+    <div class="suggest-panel" id="step-2" style="display:none">
+      <h2 class="suggest-panel__title"><i class="ph ph-map-pin"></i> Mekan nerede?</h2>
+
+      <div class="form__group">
+        <div class="suggest-location-toggle">
+          <button type="button" class="suggest-loc-btn suggest-loc-btn--active" id="method-address" onclick="switchLocationMethod('address')">
+            <i class="ph ph-text-aa"></i> Adres Yaz
+          </button>
+          <button type="button" class="suggest-loc-btn" id="method-map" onclick="switchLocationMethod('map')">
+            <i class="ph ph-map-trifold"></i> Haritada Seç
+          </button>
+        </div>
+      </div>
+
+      <div id="location-address">
+        <div class="form__group">
+          <label class="form__label">İlçe, Şehir</label>
+          <input type="text" name="location" id="field-location" class="form__input" placeholder="Örn: Fatih, İstanbul">
+        </div>
+        <div class="form__group">
+          <label class="form__label">Adres detayı <span class="form__label-opt">(opsiyonel)</span></label>
+          <input type="text" name="address" id="field-address" class="form__input" placeholder="Sokak, mahalle...">
+        </div>
+      </div>
+
+      <div id="location-map" style="display:none">
+        <div class="form__group">
+          <div class="suggest-map-search">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="map-search-input" placeholder="Adres veya koordinat ara...">
+            <button type="button" id="map-search-btn"><i class="ph ph-arrow-right"></i></button>
+          </div>
+          <div class="suggest-map" id="suggest-map"></div>
+          <input type="hidden" name="latitude" id="field-lat">
+          <input type="hidden" name="longitude" id="field-lng">
+          <p class="suggest-map__hint" id="map-hint"><i class="ph ph-crosshair"></i> Haritaya tıklayarak konum belirleyin</p>
+        </div>
+      </div>
+
+      <div class="suggest-nav">
+        <button type="button" class="suggest-nav__btn suggest-nav__btn--back" onclick="prevStep(1)"><i class="ph ph-arrow-left"></i> Geri</button>
+        <button type="button" class="suggest-nav__btn suggest-nav__btn--next" onclick="nextStep(3)">Devam <i class="ph ph-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <%# === ADIM 3: Detaylar === %>
+    <div class="suggest-panel" id="step-3" style="display:none">
+      <h2 class="suggest-panel__title"><i class="ph ph-image"></i> Son dokunuşlar</h2>
+      <p class="suggest-panel__desc">Görseller ve açıklama ekleyin. Küratör ekibimize yardımcı olur.</p>
+
+      <div class="form__group">
+        <label class="form__label">Ana Görsel <span class="form__label-req">zorunlu</span></label>
+        <div class="suggest-upload" id="hero-upload">
+          <label class="suggest-upload__area" id="hero-upload-label">
+            <i class="ph ph-camera" style="font-size:28px; color:var(--color-primary)"></i>
+            <span>Fotoğraf ekleyin</span>
+            <small>JPG veya PNG · Max 5MB</small>
+            <input type="file" name="hero_image" accept="image/*" required onchange="previewHero(this)">
+          </label>
+          <div class="suggest-upload__preview" id="hero-preview" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="form__group">
+        <label class="form__label">Galeri <span class="form__label-opt">(opsiyonel, max 10)</span></label>
+        <div class="suggest-upload suggest-upload--gallery">
+          <label class="suggest-upload__area suggest-upload__area--sm">
+            <i class="ph ph-images" style="font-size:22px; color:var(--color-secondary)"></i>
+            <span>Ek görseller</span>
+            <input type="file" name="gallery_images[]" accept="image/*" multiple onchange="previewGallery(this)">
+          </label>
+        </div>
+        <div class="suggest-gallery-preview" id="gallery-preview"></div>
+      </div>
+
+      <div class="form__group">
+        <label class="form__label">Kısa Açıklama</label>
+        <textarea name="description" id="field-description" class="form__textarea" rows="3" placeholder="Bu mekan neden önemli? Kısa bir tanıtım yazın..." maxlength="280"></textarea>
+        <span class="form__char-count" id="char-count">0/280</span>
+      </div>
+
+      <div class="suggest-row-2">
+        <div class="form__group">
+          <label class="form__label">Yapım Yılı</label>
+          <input type="text" name="year" id="field-year" class="form__input" placeholder="1557">
+        </div>
+        <div class="form__group">
+          <label class="form__label">Mimar / Yapımcı</label>
+          <input type="text" name="architect" id="field-architect" class="form__input" placeholder="Mimar Sinan">
+        </div>
+      </div>
+
+      <div class="form__group">
+        <label class="form__label">Neden öneriyorsunuz? <span class="form__label-opt">(opsiyonel)</span></label>
+        <textarea name="reason" id="field-reason" class="form__textarea" rows="2" placeholder="Bu mekanı neden külliyata eklememiz gerektiğini düşünüyorsunuz?"></textarea>
+      </div>
+
+      <div class="suggest-nav">
+        <button type="button" class="suggest-nav__btn suggest-nav__btn--back" onclick="prevStep(2)"><i class="ph ph-arrow-left"></i> Geri</button>
+        <button type="submit" class="suggest-nav__btn suggest-nav__btn--submit"><i class="ph ph-paper-plane-tilt"></i> Öneriyi Gönder</button>
+      </div>
+    </div>
+  </form>
+
+  <%# Bilgi notu %>
+  <div class="suggest-note">
+    <i class="ph ph-info"></i>
+    <span>Günde en fazla 3 mekan önerebilirsiniz. Önerilerinizi <a href="/profile">Profil → Önerilerim</a>'den takip edebilirsiniz.</span>
+  </div>
+</main>
+
+<script>
+// Wizard yönetimi
+const STORAGE_KEY = 'inziva_suggest_draft';
+let currentStep = 1;
+let suggestMap = null, suggestMarker = null;
+
+function loadDraft() {
+  const draft = localStorage.getItem(STORAGE_KEY);
+  if (!draft) return;
+  try {
+    const d = JSON.parse(draft);
+    if (d.name) document.getElementById('field-name').value = d.name;
+    if (d.category) { const r = document.querySelector('input[name="category"][value="'+d.category+'"]'); if (r) r.checked = true; }
+    if (d.location) document.getElementById('field-location').value = d.location;
+    if (d.address) document.getElementById('field-address').value = d.address;
+    if (d.description) document.getElementById('field-description').value = d.description;
+    if (d.year) document.getElementById('field-year').value = d.year;
+    if (d.architect) document.getElementById('field-architect').value = d.architect;
+    if (d.reason) document.getElementById('field-reason').value = d.reason;
+    if (d.lat) document.getElementById('field-lat').value = d.lat;
+    if (d.lng) document.getElementById('field-lng').value = d.lng;
+    if (d.step && d.step > 1) goToStep(d.step);
+  } catch(e) {}
+}
+
+function saveDraft() {
+  const data = { step: currentStep, name: document.getElementById('field-name').value, category: document.querySelector('input[name="category"]:checked')?.value || '', location: document.getElementById('field-location').value, address: document.getElementById('field-address').value, description: document.getElementById('field-description').value, year: document.getElementById('field-year').value, architect: document.getElementById('field-architect').value, reason: document.getElementById('field-reason').value, lat: document.getElementById('field-lat').value, lng: document.getElementById('field-lng').value };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+document.querySelectorAll('#suggest-form input, #suggest-form textarea').forEach(el => { el.addEventListener('input', saveDraft); el.addEventListener('change', saveDraft); });
+
+function goToStep(step) {
+  document.querySelectorAll('.suggest-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('step-' + step).style.display = 'block';
+  // Adım göstergesi güncelle
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById('step-dot-' + i);
+    dot.classList.remove('suggest-step--active', 'suggest-step--done');
+    if (i < step) dot.classList.add('suggest-step--done');
+    if (i === step) dot.classList.add('suggest-step--active');
+  }
+  for (let i = 1; i <= 2; i++) {
+    const line = document.getElementById('step-line-' + i);
+    line.classList.toggle('suggest-step__line--done', i < step);
+  }
+  currentStep = step;
+  saveDraft();
+  if (step === 2 && !suggestMap) setTimeout(() => initSuggestMap(), 100);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep(step) {
+  if (currentStep === 1) {
+    const name = document.getElementById('field-name').value.trim();
+    const cat = document.querySelector('input[name="category"]:checked');
+    if (!name || name.length < 3) { shakeField('field-name'); return; }
+    if (!cat) { document.getElementById('category-select').classList.add('shake'); setTimeout(() => document.getElementById('category-select').classList.remove('shake'), 500); return; }
+  }
+  goToStep(step);
+}
+function prevStep(step) { goToStep(step); }
+
+function shakeField(id) {
+  const el = document.getElementById(id);
+  el.classList.add('shake');
+  el.focus();
+  setTimeout(() => el.classList.remove('shake'), 500);
+}
+
+// Konum yöntemi
+function switchLocationMethod(method) {
+  document.getElementById('location-address').style.display = method === 'address' ? 'block' : 'none';
+  document.getElementById('location-map').style.display = method === 'map' ? 'block' : 'none';
+  document.getElementById('method-address').classList.toggle('suggest-loc-btn--active', method === 'address');
+  document.getElementById('method-map').classList.toggle('suggest-loc-btn--active', method === 'map');
+  if (method === 'map' && !suggestMap) setTimeout(() => initSuggestMap(), 100);
+}
+
+// Harita
+function initSuggestMap() {
+  const container = document.getElementById('suggest-map');
+  if (!container || suggestMap) return;
+  suggestMap = new maplibregl.Map({ container: 'suggest-map', style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', center: [28.974, 41.012], zoom: 11, attributionControl: false });
+  suggestMap.on('click', (e) => placePin(e.lngLat.lng, e.lngLat.lat));
+
+  const searchInput = document.getElementById('map-search-input');
+  const searchBtn = document.getElementById('map-search-btn');
+  function doSearch() {
+    const q = searchInput.value.trim();
+    if (!q) return;
+    const coordMatch = q.match(/^(-?\d+\.?\d*)\s*[,\s]\s*(-?\d+\.?\d*)$/);
+    if (coordMatch) { const lat = parseFloat(coordMatch[1]), lng = parseFloat(coordMatch[2]); placePin(lng, lat); suggestMap.flyTo({center:[lng,lat],zoom:16,duration:800}); return; }
+    fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)+'&limit=1&countrycodes=tr')
+      .then(r=>r.json()).then(res => { if (res.length) { placePin(parseFloat(res[0].lon), parseFloat(res[0].lat)); suggestMap.flyTo({center:[parseFloat(res[0].lon),parseFloat(res[0].lat)],zoom:16,duration:800}); document.getElementById('map-hint').innerHTML = '<i class="ph ph-check-circle" style="color:#4A7C3F"></i> '+res[0].display_name.substring(0,60); } else { document.getElementById('map-hint').innerHTML = '<i class="ph ph-x-circle" style="color:var(--color-error)"></i> Sonuç bulunamadı'; } });
+  }
+  searchBtn.addEventListener('click', doSearch);
+  searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+}
+
+function placePin(lng, lat) {
+  document.getElementById('field-lat').value = lat.toFixed(6);
+  document.getElementById('field-lng').value = lng.toFixed(6);
+  document.getElementById('map-hint').innerHTML = '<i class="ph ph-check-circle" style="color:#4A7C3F"></i> Konum seçildi: ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+  if (suggestMarker) suggestMarker.remove();
+  const el = document.createElement('div');
+  el.style.cssText = 'width:20px;height:20px;background:#1B3A5C;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)';
+  suggestMarker = new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(suggestMap);
+  saveDraft();
+}
+
+// Karakter sayacı
+const descField = document.getElementById('field-description');
+const charCount = document.getElementById('char-count');
+if (descField) descField.addEventListener('input', () => { charCount.textContent = descField.value.length + '/280'; });
+
+// Görsel preview
+function previewHero(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById('hero-preview');
+      preview.innerHTML = '<img src="'+e.target.result+'" alt=""><button type="button" class="suggest-upload__remove" onclick="removeHero()"><i class="ph ph-x"></i></button>';
+      preview.style.display = 'block';
+      document.getElementById('hero-upload-label').style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function removeHero() {
+  document.getElementById('hero-preview').style.display = 'none';
+  document.getElementById('hero-upload-label').style.display = 'flex';
+  document.querySelector('input[name="hero_image"]').value = '';
+}
+
+function previewGallery(input) {
+  const preview = document.getElementById('gallery-preview');
+  preview.innerHTML = '';
+  if (input.files) {
+    const count = Math.min(input.files.length, 10);
+    for (let i = 0; i < count; i++) {
+      const reader = new FileReader();
+      reader.onload = function(e) { preview.innerHTML += '<div class="suggest-gallery-thumb"><img src="'+e.target.result+'" alt=""></div>'; };
+      reader.readAsDataURL(input.files[i]);
+    }
+  }
+}
+
+document.getElementById('suggest-form').addEventListener('submit', () => { localStorage.removeItem(STORAGE_KEY); });
+loadDraft();
+</script>

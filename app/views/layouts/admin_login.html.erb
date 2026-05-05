@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <title>Admin Giriş — İnziva</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <%= csrf_meta_tags %>
+  <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',system-ui,sans-serif; background:#1B3A5C; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+    .login-card { background:white; border-radius:16px; padding:40px; width:100%; max-width:380px; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+    .login-card h1 { font-size:20px; font-weight:700; margin-bottom:4px; }
+    .login-card p { font-size:13px; color:#6B7280; margin-bottom:24px; }
+    .login-card label { display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#1A1A1A; }
+    .login-card input { width:100%; padding:10px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px; margin-bottom:16px; font-family:inherit; }
+    .login-card input:focus { outline:none; border-color:#1B3A5C; box-shadow:0 0 0 3px rgba(27,58,92,0.08); }
+    .login-card button { width:100%; padding:12px; background:#1B3A5C; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .login-card button:hover { background:#2A5580; }
+    .login-alert { background:#FEF2F2; color:#991B1B; padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:16px; border:1px solid #FECACA; }
+  </style>
+</head>
+<body>
+  <%= yield %>
+</body>
+</html>

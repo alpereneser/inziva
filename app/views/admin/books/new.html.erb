@@ -1,0 +1,49 @@
+<% content_for :admin_title, "Yeni Kitap Ekle" %>
+
+<div class="admin-card">
+  <h3 style="font-size:15px; font-weight:600; margin-bottom:12px">API ile Ara</h3>
+  <div style="display:flex; gap:8px; margin-bottom:16px">
+    <input type="text" id="book-api-search" placeholder="Kitap adı veya ISBN..." style="flex:1; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px">
+    <button onclick="adminSearchBook()" class="admin-btn admin-btn--primary">Ara</button>
+  </div>
+  <div id="book-api-results"></div>
+</div>
+
+<div class="admin-card">
+  <h3 style="font-size:15px; font-weight:600; margin-bottom:12px">Elle Ekle</h3>
+  <form action="/admin/books" method="post">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px">
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Kitap Adı *</label><input type="text" name="book[title]" id="admin-book-title" required style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Slug</label><input type="text" name="book[slug]" id="admin-book-slug" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Yazar *</label><select name="book[author_id]" id="admin-book-author" required style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"><option value="">Seçin</option><% @authors.each do |a| %><option value="<%= a.id %>"><%= a.name %></option><% end %></select></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Yayınevi</label><input type="text" name="book[publisher]" id="admin-book-publisher" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Yıl</label><input type="text" name="book[year]" id="admin-book-year" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Mekan Bağla</label><select name="place_id" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"><option value="">Seçin (opsiyonel)</option><% Place.approved.order(:name).each do |p| %><option value="<%= p.id %>"><%= p.name %></option><% end %></select></div>
+    </div>
+    <div style="margin-bottom:12px"><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Özet</label><textarea name="book[summary]" rows="3" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></textarea></div>
+    <button type="submit" class="admin-btn admin-btn--primary">Kaydet</button>
+    <a href="/admin/books" style="margin-left:12px; font-size:13px; color:#6B7280">İptal</a>
+  </form>
+</div>
+
+<script>
+function adminSearchBook() {
+  const q = document.getElementById('book-api-search').value.trim();
+  if (!q) return;
+  const results = document.getElementById('book-api-results');
+  results.innerHTML = '<p style="color:#6B7280; font-size:13px">Aranıyor...</p>';
+  fetch('/admin/books/search_api?q=' + encodeURIComponent(q))
+    .then(r => r.json())
+    .then(data => {
+      if (!data.length) { results.innerHTML = '<p style="color:#6B7280; font-size:13px">Sonuç bulunamadı.</p>'; return; }
+      results.innerHTML = data.map(b => `<div style="display:flex; align-items:center; gap:10px; padding:8px; border:1px solid #E5E7EB; border-radius:8px; margin-bottom:6px; cursor:pointer" onclick="fillBook(this)" data-title="${b.title}" data-publisher="${b.publisher||''}" data-year="${b.year||''}"><strong style="font-size:13px">${b.title}</strong><span style="font-size:11px; color:#6B7280">${b.author} · ${b.year||''}</span></div>`).join('');
+    });
+}
+function fillBook(el) {
+  document.getElementById('admin-book-title').value = el.dataset.title;
+  document.getElementById('admin-book-publisher').value = el.dataset.publisher;
+  document.getElementById('admin-book-year').value = el.dataset.year;
+  document.getElementById('admin-book-slug').value = el.dataset.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+</script>

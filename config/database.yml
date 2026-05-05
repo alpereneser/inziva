@@ -1,0 +1,42 @@
+# ============================================================
+# İnziva.net — Veritabanı Yapılandırması
+# ============================================================
+# PostgreSQL + PostGIS kullanılır.
+# Docker ortamında DATABASE_URL environment variable ile bağlanır.
+# ============================================================
+
+default: &default
+  adapter: postgis
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
+  port: <%= ENV.fetch("DB_PORT") { 5434 } %>
+  username: <%= ENV.fetch("DB_USERNAME") { "inziva" } %>
+  password: <%= ENV.fetch("DB_PASSWORD") { "inziva_dev_2024" } %>
+
+development:
+  <<: *default
+  database: inziva_development
+
+test:
+  <<: *default
+  database: inziva_test
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: inziva_production
+    username: <%= ENV.fetch("DB_USERNAME") { "inziva" } %>
+    password: <%= ENV["DB_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: inziva_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: inziva_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: inziva_production_cable
+    migrations_paths: db/cable_migrate

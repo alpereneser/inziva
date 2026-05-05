@@ -1,0 +1,19 @@
+<main class="page-container">
+  <div class="auth-page">
+    <div class="auth-card" style="max-width:400px">
+      <h1 class="auth-card__title">Yeni Şifre Belirle</h1>
+      <form action="/reset-password?token=<%= params[:token] %>" method="post" class="form">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="_method" value="patch">
+        <input type="hidden" name="token" value="<%= params[:token] %>">
+        <div class="form__group">
+          <label class="form__label">Yeni Şifre</label>
+          <input type="password" name="password" class="form__input" placeholder="En az 8 karakter" required>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary btn--full">Şifreyi Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>

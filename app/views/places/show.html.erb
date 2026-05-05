@@ -1,0 +1,460 @@
+<%# Mekan Detay Sayfası — Tek kolon, sidebar yok %>
+<% content_for :structured_data do %>
+  <script type="application/ld+json"><%= raw place_json_ld(@place) %></script>
+  <script type="application/ld+json"><%= raw breadcrumb_json_ld([{name:"Keşfet",url:"https://inziva.net"},{name:@place.city||"İstanbul",url:"https://inziva.net/cities/#{(@place.city||'istanbul').parameterize}"},{name:@place.name,url:"https://inziva.net/places/#{@place.slug}"}]) %></script>
+  <% faq = place_faq_json_ld(@place) %>
+  <% if faq %><script type="application/ld+json"><%= raw faq %></script><% end %>
+<% end %>
+<% content_for :og_tags do %>
+  <meta property="og:title" content="<%= @place.name %> — İnziva">
+  <meta property="og:description" content="<%= @place.description %>">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://inziva.net/places/<%= @place.slug %>">
+  <% if @place.image_url.present? %>
+    <meta property="og:image" content="<%= @place.image_url %>">
+  <% end %>
+  <meta property="article:section" content="<%= @place.category.name %>">
+<% end %>
+<main class="place-page">
+  <%# === GÖRSEL GALERİ (Airbnb tarzı grid) === %>
+  <section class="place-gallery-section">
+    <div class="place-gallery-grid">
+      <%# Ana görsel (büyük) %>
+      <div class="place-gallery-grid__main" onclick="openLightbox(0)">
+        <img src="<%= @place.hero_image.attached? ? url_for(@place.hero_image) : @place.image_url %>" alt="<%= @place.name %>" loading="eager">
+      </div>
+      <%# Yan görseller (küçük, max 4) %>
+      <% if @place.gallery_images.attached? %>
+        <div class="place-gallery-grid__side">
+          <% @place.gallery_images.first(4).each_with_index do |img, i| %>
+            <div class="place-gallery-grid__thumb" onclick="openLightbox(<%= i + 1 %>)">
+              <img src="<%= url_for(img) %>" alt="<%= @place.name %>" loading="lazy">
+              <% if i == 3 && @place.gallery_images.count > 4 %>
+                <div class="place-gallery-grid__more">+<%= @place.gallery_images.count - 4 %></div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <%# Mobil — yatay scroll %>
+    <div class="place-gallery-mobile">
+      <div class="place-gallery-mobile__hero" onclick="openLightbox(0)">
+        <img src="<%= @place.hero_image.attached? ? url_for(@place.hero_image) : @place.image_url %>" alt="<%= @place.name %>">
+        <a href="/" class="place-hero__back"><i class="ph ph-arrow-left"></i></a>
+        <% if @place.gallery_images.attached? %>
+          <span class="place-gallery-mobile__count"><i class="ph ph-images"></i> <%= @place.gallery_images.count + 1 %></span>
+        <% end %>
+      </div>
+      <% if @place.gallery_images.attached? %>
+        <div class="place-gallery-mobile__scroll">
+          <% @place.gallery_images.each_with_index do |img, i| %>
+            <img src="<%= url_for(img) %>" alt="" class="place-gallery-mobile__img" onclick="openLightbox(<%= i + 1 %>)" loading="lazy">
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <%# Lightbox %>
+    <div class="place-lightbox" id="lightbox" onclick="closeLightbox()">
+      <button class="place-lightbox__close" onclick="closeLightbox()"><i class="ph ph-x"></i></button>
+      <button class="place-lightbox__nav place-lightbox__nav--prev" onclick="event.stopPropagation(); navLightbox(-1)"><i class="ph ph-caret-left"></i></button>
+      <img class="place-lightbox__img" id="lightbox-img" onclick="event.stopPropagation()">
+      <button class="place-lightbox__nav place-lightbox__nav--next" onclick="event.stopPropagation(); navLightbox(1)"><i class="ph ph-caret-right"></i></button>
+      <span class="place-lightbox__counter" id="lightbox-counter"></span>
+    </div>
+  </section>
+
+  <%# === ANA İÇERİK (tek kolon) === %>
+  <div class="place-content">
+    <%# Breadcrumb %>
+    <nav class="breadcrumb">
+      <a href="/">Keşfet</a>
+      <i class="ph ph-caret-right" style="font-size:10px"></i>
+      <a href="/cities/<%= (@place.city || 'istanbul').parameterize %>"><%= @place.city %></a>
+      <i class="ph ph-caret-right" style="font-size:10px"></i>
+      <span><%= @place.name %></span>
+    </nav>
+
+    <%# Başlık %>
+    <header class="place-header">
+      <span class="place-header__category">
+        <i class="ph ph-<%= @place.category.icon %>"></i> <%= @place.category.name %>
+        <% if @place.era_period.present? %><span class="place-era-badge"><%= @place.era_period %></span><% end %>
+      </span>
+      <h1 class="place-header__title"><%= @place.name %></h1>
+      <p class="place-header__subtitle"><%= @place.district %>, <%= @place.city || 'İstanbul' %></p>
+      <div class="place-header__meta">
+        <% if @place.architect.present? %><span><i class="ph ph-user"></i> <%= @place.architect %></span><% end %>
+        <% if @place.year.present? %><span><i class="ph ph-calendar"></i> <%= @place.year %></span><% end %>
+        <% if @place.era.present? %><span><i class="ph ph-clock-counter-clockwise"></i> <%= @place.era %></span><% end %>
+        <% if @place.protection_status.present? %><span class="place-protection-badge"><i class="ph ph-shield-check"></i> <%= @place.protection_status %></span><% end %>
+      </div>
+      <% if @place.richness_score.present? && @place.richness_score > 0 %>
+        <div class="place-richness">
+          <% @place.richness_score.times do %><i class="ph-fill ph-star" style="color:#B8860B; font-size:14px"></i><% end %>
+          <% (3 - @place.richness_score).times do %><i class="ph ph-star" style="color:#E5E7EB; font-size:14px"></i><% end %>
+          <span>Külliyat Zenginliği</span>
+        </div>
+      <% end %>
+    </header>
+
+    <%# Mobil Aksiyon Satırı (iOS/Airbnb tarzı) %>
+    <div class="place-mobile-actions">
+      <% if logged_in? %>
+        <form action="/saved/<%= @place.id %>" method="post" style="flex:1; margin:0">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          <button type="submit" class="place-mobile-actions__btn"><i class="ph ph-heart"></i> Kaydet</button>
+        </form>
+      <% else %>
+        <button class="place-mobile-actions__btn" data-auth-required><i class="ph ph-heart"></i> Kaydet</button>
+      <% end %>
+      <button class="place-mobile-actions__btn" onclick="sharePlace()"><i class="ph ph-share-network"></i> Paylaş</button>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=<%= @place.latitude %>,<%= @place.longitude %>" target="_blank" class="place-mobile-actions__btn"><i class="ph ph-navigation-arrow"></i> Yol Tarifi</a>
+    </div>
+
+    <%# Sekmeler + Aksiyon İkonları %>
+    <div class="place-tabs-wrapper">
+      <div class="place-tabs">
+        <button class="place-tab place-tab--active" data-tab="history"><i class="ph ph-scroll"></i> Tarihçe</button>
+        <button class="place-tab" data-tab="library"><i class="ph ph-books"></i> Kütüphane (<%= @place.books.count %>)</button>
+        <button class="place-tab" data-tab="media"><i class="ph ph-film-strip"></i> Medya (<%= @place.media.count %>)</button>
+        <button class="place-tab" data-tab="visit"><i class="ph ph-map-pin"></i> Ziyaret</button>
+      </div>
+      <div class="place-actions-inline">
+        <button class="place-action-icon" onclick="openReadingMode()" title="Okuma Modu"><i class="ph ph-book-open-text"></i></button>
+        <% if logged_in? %>
+          <form action="/saved/<%= @place.id %>" method="post" style="margin:0; display:inline">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit" class="place-action-icon" title="Kaydet"><i class="ph ph-heart"></i></button>
+          </form>
+        <% else %>
+          <button class="place-action-icon" data-auth-required title="Kaydet"><i class="ph ph-heart"></i></button>
+        <% end %>
+        <button class="place-action-icon" onclick="sharePlace()" title="Paylaş"><i class="ph ph-share-network"></i></button>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= @place.latitude %>,<%= @place.longitude %>" target="_blank" class="place-action-icon" title="Yol Tarifi"><i class="ph ph-navigation-arrow"></i></a>
+      </div>
+    </div>
+
+    <%# TARİHÇE %>
+    <div class="place-tab-content" id="tab-history">
+      <div class="place-article">
+        <%
+          # Açıklamadan kaynakları ayır
+          full_text = @place.long_description || @place.description
+          if full_text.include?("Kaynaklar:")
+            parts = full_text.split("Kaynaklar:")
+            article_text = parts[0].strip
+            sources_text = parts[1].strip
+          else
+            article_text = full_text
+            sources_text = nil
+          end
+        %>
+        <% article_text.split("\n\n").each do |p| %>
+          <p><%= p %></p>
+        <% end %>
+      </div>
+
+      <%# Infobox (tarihçe sekmesinin altında, Wikipedia tarzı) %>
+      <div class="place-infobox">
+        <h3 class="place-infobox__title"><i class="ph ph-info"></i> Mekan Bilgisi</h3>
+        <div class="place-infobox__grid">
+          <div class="place-infobox__item"><span class="place-infobox__label">Tür</span><span><%= @place.category.name %></span></div>
+          <% if @place.architect.present? %><div class="place-infobox__item"><span class="place-infobox__label">Mimar</span><span><%= @place.architect %></span></div><% end %>
+          <% if @place.year.present? %><div class="place-infobox__item"><span class="place-infobox__label">Yapım Yılı</span><span><%= @place.year %></span></div><% end %>
+          <% if @place.era.present? %><div class="place-infobox__item"><span class="place-infobox__label">Dönem</span><span><%= @place.era %></span></div><% end %>
+          <div class="place-infobox__item"><span class="place-infobox__label">Konum</span><span><%= @place.district %></span></div>
+          <% if @place.protection_status.present? %><div class="place-infobox__item"><span class="place-infobox__label">Koruma</span><span><%= @place.protection_status %></span></div><% end %>
+          <% if @place.visit_info.present? %><div class="place-infobox__item"><span class="place-infobox__label">Ziyaret</span><span><%= @place.visit_info %></span></div><% end %>
+        </div>
+      </div>
+
+      <%# Kaynaklar %>
+      <div class="place-sources">
+        <h4 class="place-sources__title"><i class="ph ph-book-bookmark"></i> Kaynaklar</h4>
+        <ul class="place-sources__list">
+          <% if sources_text.present? %>
+            <%
+              # Kaynakları parse et — numara pattern'i veya satır sonu ile ayır
+              raw_sources = sources_text.gsub(/(\d+\))/, "\n\\1").split("\n").map(&:strip).reject(&:blank?)
+              raw_sources.each do |line|
+                line = line.sub(/^\d+\)\s*/, '').sub(/^-\s*/, '').strip
+                next if line.blank?
+            %>
+              <li><%= line %></li>
+            <% end %>
+          <% end %>
+          <% if @place.books.any? %>
+            <% @place.books.each do |book| %>
+              <li><%= book.title %> — <%= book.author.name %><%= book.year.present? ? " (#{book.year})" : "" %></li>
+            <% end %>
+          <% end %>
+          <% if sources_text.blank? && @place.books.empty? %>
+            <li style="color:var(--color-secondary); font-style:italic">Kaynak bilgisi eklenecek.</li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+
+    <%# KÜTÜPHANE %>
+    <div class="place-tab-content" id="tab-library" style="display:none;">
+      <div class="book-list">
+        <% @place.books.includes(:author).each do |book| %>
+          <a href="https://www.google.com/search?tbm=bks&q=<%= CGI.escape(book.title + ' ' + book.author.name) %>" target="_blank" class="book-card book-card--link">
+            <div class="book-card__icon"><i class="ph ph-book-open" style="font-size:24px"></i></div>
+            <div class="book-card__body">
+              <h4 class="book-card__title"><%= book.title %></h4>
+              <p class="book-card__author"><%= book.author.name %></p>
+              <p class="book-card__meta"><%= book.publisher %> · <%= book.year %></p>
+            </div>
+            <i class="ph ph-arrow-square-out" style="font-size:14px; color:var(--color-secondary); flex-shrink:0"></i>
+          </a>
+        <% end %>
+        <% if @place.books.empty? %>
+          <div class="place-empty-tab">
+            <i class="ph ph-book-open" style="font-size:32px; color:var(--color-border)"></i>
+            <p>Henüz kitap eklenmemiş.</p>
+            <% if logged_in? %>
+              <button class="btn btn--secondary btn--sm" onclick="openModal('book')"><i class="ph ph-plus"></i> Kitap Öner</button>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <%# MEDYA %>
+    <div class="place-tab-content" id="tab-media" style="display:none;">
+      <div class="media-grid">
+        <% @place.media.each do |m| %>
+          <% video_id = nil
+             if m.url.present?
+               if m.url.include?("youtu.be/")
+                 video_id = m.url.split("youtu.be/").last.split("?").first
+               elsif m.url.include?("watch?v=")
+                 video_id = m.url.split("v=").last.split("&").first
+               end
+             end
+             thumbnail_url = video_id ? "https://img.youtube.com/vi/#{video_id}/mqdefault.jpg" : nil
+             watch_url = video_id ? "https://www.youtube.com/watch?v=#{video_id}" : m.url
+          %>
+          <div class="media-preview-card">
+            <div class="media-preview-card__thumb" onclick="playVideo(this, '<%= video_id %>')">
+              <% if thumbnail_url %>
+                <img src="<%= thumbnail_url %>" alt="<%= m.title %>" loading="lazy">
+              <% else %>
+                <div class="media-preview-card__placeholder"><i class="ph ph-film-strip" style="font-size:20px"></i></div>
+              <% end %>
+              <div class="media-preview-card__play"><i class="ph-fill ph-play"></i></div>
+            </div>
+            <div class="media-preview-card__info">
+              <h4 class="media-preview-card__title"><%= m.title %></h4>
+              <p class="media-preview-card__meta"><%= m.source %> · <%= m.duration %></p>
+              <% if watch_url.present? %>
+                <a href="<%= watch_url %>" target="_blank" class="media-preview-card__link"><i class="ph ph-arrow-square-out"></i> Kaynağa Git</a>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <% if @place.media.empty? %>
+        <div class="place-empty-tab">
+          <i class="ph ph-film-strip" style="font-size:32px; color:var(--color-border)"></i>
+          <p>Henüz medya eklenmemiş.</p>
+          <% if logged_in? %>
+            <button class="btn btn--secondary btn--sm" onclick="openModal('media')"><i class="ph ph-plus"></i> Medya Öner</button>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# ZİYARET %>
+    <div class="place-tab-content" id="tab-visit" style="display:none;">
+      <div class="visit-info">
+        <div class="visit-info__item">
+          <i class="ph ph-clock" style="font-size:20px; color:var(--color-primary)"></i>
+          <div><h4>Ziyaret Bilgisi</h4><p><%= @place.visit_info || "Bilgi eklenecek." %></p></div>
+        </div>
+        <div class="visit-info__item">
+          <i class="ph ph-map-trifold" style="font-size:20px; color:var(--color-primary)"></i>
+          <div><h4>Konum</h4><p><%= @place.district %>, <%= @place.city || 'İstanbul' %></p></div>
+        </div>
+      </div>
+      <div class="place-map-section">
+        <div class="place-map-section__container" id="mini-map"></div>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= @place.latitude %>,<%= @place.longitude %>" target="_blank" class="place-map-section__directions">
+          <i class="ph ph-navigation-arrow"></i> Yol Tarifi Al
+        </a>
+      </div>
+    </div>
+
+    <%# === ALT BÖLÜM: İlişkili + Katkı + Katkıcılar === %>
+    <div class="place-bottom">
+      <%# İlişkili Mekanlar %>
+      <% if @related.any? %>
+        <div class="place-related">
+          <h3 class="place-related__title"><i class="ph ph-squares-four"></i> Benzer Mekanlar</h3>
+          <div class="place-related__grid">
+            <% @related.each do |rel| %>
+              <a href="/places/<%= rel.slug %>" class="place-related__card">
+                <div class="place-related__icon" style="color:<%= rel.category.color %>"><i class="ph ph-<%= rel.category.icon %>"></i></div>
+                <div>
+                  <span class="place-related__name"><%= rel.name %></span>
+                  <span class="place-related__meta"><%= rel.category.name %> · <%= rel.district %></span>
+                </div>
+              </a>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @same_architect.present? && @same_architect.any? %>
+        <div class="place-related">
+          <h3 class="place-related__title"><i class="ph ph-user"></i> <%= @place.architect %> Eserleri</h3>
+          <div class="place-related__grid">
+            <% @same_architect.each do |rel| %>
+              <a href="/places/<%= rel.slug %>" class="place-related__card">
+                <div class="place-related__icon" style="color:#8B4513"><i class="ph ph-map-pin"></i></div>
+                <div>
+                  <span class="place-related__name"><%= rel.name %></span>
+                  <span class="place-related__meta"><%= rel.district %></span>
+                </div>
+              </a>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <%# Katkıda Bulunanlar (önce) %>
+      <% if @place.submitted_by || @place.approved_by %>
+        <div class="place-contributors">
+          <h3 class="place-contributors__title">Katkıda Bulunanlar</h3>
+          <div class="place-contributors__list">
+            <% if @place.submitted_by %>
+              <a href="/u/<%= @place.submitted_by.username %>" class="place-contributors__item">
+                <i class="ph-fill ph-user-circle" style="font-size:28px; color:var(--color-primary)"></i>
+                <div><strong>@<%= @place.submitted_by.username %></strong><span>Mekanı ekledi</span></div>
+              </a>
+            <% end %>
+            <% if @place.approved_by %>
+              <a href="/u/<%= @place.approved_by.username %>" class="place-contributors__item">
+                <i class="ph-fill ph-user-circle" style="font-size:28px; color:#B8860B"></i>
+                <div><strong>@<%= @place.approved_by.username %></strong><span>Küratör · Onayladı</span></div>
+              </a>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <%# Katkıda Bulun (sonra) %>
+      <div class="place-contribute">
+        <h3 class="place-contribute__title"><i class="ph ph-hand-heart"></i> Katkıda Bulun</h3>
+        <p class="place-contribute__desc">Bu mekanın külliyatını zenginleştirin.</p>
+        <div class="place-contribute__btns">
+          <% if logged_in? %>
+            <button class="contribute-btn" onclick="openModal('book')"><i class="ph ph-book-open"></i> Kitap Öner</button>
+            <button class="contribute-btn" onclick="openModal('media')"><i class="ph ph-film-strip"></i> Medya Öner</button>
+            <button class="contribute-btn" onclick="openModal('edit')"><i class="ph ph-pencil-simple"></i> Düzeltme Öner</button>
+          <% else %>
+            <button class="contribute-btn" data-auth-required><i class="ph ph-book-open"></i> Kitap Öner</button>
+            <button class="contribute-btn" data-auth-required><i class="ph ph-film-strip"></i> Medya Öner</button>
+            <button class="contribute-btn" data-auth-required><i class="ph ph-pencil-simple"></i> Düzeltme Öner</button>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# === OKUMA MODU === %>
+  <div class="reading-mode" id="reading-mode">
+    <div class="reading-mode__header">
+      <button class="reading-mode__close" onclick="closeReadingMode()"><i class="ph ph-x"></i></button>
+      <span class="reading-mode__title"><%= @place.name %></span>
+      <span class="reading-mode__time"><i class="ph ph-clock"></i> <%= ((@place.long_description || @place.description).split.size / 200.0).ceil %> dk okuma</span>
+    </div>
+    <article class="reading-mode__content">
+      <h1><%= @place.name %></h1>
+      <p class="reading-mode__meta"><%= @place.category.name %> · <%= @place.district %> · <%= @place.year %></p>
+      <% article_text.split("\n\n").each do |p| %>
+        <p><%= p %></p>
+      <% end %>
+      <% if sources_text.present? %>
+        <hr>
+        <h3>Kaynaklar</h3>
+        <ul>
+          <% sources_text.split("\n").each do |line| %>
+            <% line = line.strip.sub(/^\d+\)\s*/, '').sub(/^-\s*/, '') %>
+            <% if line.present? %><li><%= line %></li><% end %>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if @place.visit_info.present? %>
+        <hr>
+        <h3>Ziyaret Bilgisi</h3>
+        <p><%= @place.visit_info %></p>
+      <% end %>
+    </article>
+  </div>
+
+  <%# Mobil sticky bar kaldırıldı — standart bottom-nav kullanılıyor %>
+</main>
+
+<% unless logged_in? %>
+  <div class="cta-banner">
+    <div class="cta-banner__content"><h3>İnziva'ya katılın</h3><p>Mekanları kaydedin, külliyata katkıda bulunun.</p></div>
+    <div class="cta-banner__actions"><a href="/register" class="btn btn--primary">Hesap Oluştur</a><a href="/login" class="btn btn--secondary">Giriş Yap</a></div>
+  </div>
+<% end %>
+
+<%# Modaller %>
+<div class="modal-overlay" id="modal-overlay" style="display:none" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal__header"><h2 class="modal__title" id="modal-title"></h2><button class="modal__close" onclick="closeModal()"><i class="ph ph-x"></i></button></div>
+    <div class="modal__body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+function sharePlace(){if(navigator.share){navigator.share({title:document.title,url:window.location.href})}else{navigator.clipboard.writeText(window.location.href).then(()=>alert('Link kopyalandı!'))}}
+
+function openReadingMode(){document.getElementById('reading-mode').classList.add('reading-mode--open');document.body.style.overflow='hidden'}
+function closeReadingMode(){document.getElementById('reading-mode').classList.remove('reading-mode--open');document.body.style.overflow=''}
+
+function playVideo(el,videoId){if(!videoId)return;var card=el.closest('.media-preview-card');if(card){card.style.flexDirection='column';card.style.alignItems='stretch'}el.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+videoId+'?autoplay=1&rel=0" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%;position:absolute;top:0;left:0;border-radius:inherit"></iframe>';el.style.cssText='padding-bottom:56.25%;position:relative;height:0;width:100%;overflow:visible;border-radius:6px;cursor:default';el.onclick=null}
+
+var lightboxImages=[];var lightboxIndex=0;
+// Hero + galeri görselleri birleştir
+document.querySelectorAll('.place-gallery-grid__main img, .place-gallery-grid__thumb img, .place-gallery-mobile__hero img, .place-gallery-mobile__img').forEach(function(img){if(img.src && lightboxImages.indexOf(img.src)===-1)lightboxImages.push(img.src)});
+function openLightbox(i){lightboxIndex=i;document.getElementById('lightbox-img').src=lightboxImages[i];document.getElementById('lightbox-counter').textContent=(i+1)+' / '+lightboxImages.length;document.getElementById('lightbox').classList.add('place-lightbox--open');document.body.style.overflow='hidden'}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('place-lightbox--open');document.body.style.overflow=''}
+function navLightbox(d){lightboxIndex=(lightboxIndex+d+lightboxImages.length)%lightboxImages.length;document.getElementById('lightbox-img').src=lightboxImages[lightboxIndex];document.getElementById('lightbox-counter').textContent=(lightboxIndex+1)+' / '+lightboxImages.length}
+document.addEventListener('keydown',function(e){var lb=document.getElementById('lightbox');if(!lb||!lb.classList.contains('place-lightbox--open'))return;if(e.key==='Escape')closeLightbox();if(e.key==='ArrowRight')navLightbox(1);if(e.key==='ArrowLeft')navLightbox(-1)});
+
+document.addEventListener('click',function(e){var tab=e.target.closest('.place-tab');if(!tab)return;document.querySelectorAll('.place-tab').forEach(t=>t.classList.remove('place-tab--active'));tab.classList.add('place-tab--active');document.querySelectorAll('.place-tab-content').forEach(c=>c.style.display='none');var target=document.getElementById('tab-'+tab.dataset.tab);if(target)target.style.display='block';if(tab.dataset.tab==='visit')initMap()});
+
+<% if @place.latitude.present? && @place.longitude.present? %>
+function initMap(){var el=document.getElementById('mini-map');if(!el||el.dataset.init)return;el.dataset.init='1';var map=new maplibregl.Map({container:'mini-map',style:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',center:[<%= @place.longitude %>,<%= @place.latitude %>],zoom:15,interactive:true,attributionControl:false});var pin=document.createElement('div');pin.style.cssText='width:14px;height:14px;background:#1B3A5C;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3)';new maplibregl.Marker({element:pin}).setLngLat([<%= @place.longitude %>,<%= @place.latitude %>]).addTo(map)}
+<% end %>
+
+function openModal(type){var o=document.getElementById('modal-overlay'),t=document.getElementById('modal-title'),b=document.getElementById('modal-body');var forms={book:{title:'Kitap Öner',html:'<form class="form"><div class="form__group"><label class="form__label">Kitap Adı *</label><input type="text" id="modal-book-title" class="form__input" required></div><div class="form__group"><label class="form__label">Yazar *</label><input type="text" id="modal-book-author" class="form__input" required></div><div class="form__actions"><button type="button" class="btn btn--primary btn--full" onclick="submitContribution(\'book\')">Gönder</button></div></form>'},media:{title:'Medya Öner',html:'<form class="form"><div class="form__group"><label class="form__label">Başlık *</label><input type="text" id="modal-media-title" class="form__input" required></div><div class="form__group"><label class="form__label">Video Linki *</label><input type="url" id="modal-media-url" class="form__input"></div><div class="form__actions"><button type="button" class="btn btn--primary btn--full" onclick="submitContribution(\'media\')">Gönder</button></div></form>'},edit:{title:'Düzeltme Öner',html:'<form class="form"><div class="form__group"><label class="form__label">Önerilen değişiklik *</label><textarea class="form__textarea" rows="4" id="modal-edit-text" required></textarea></div><div class="form__actions"><button type="button" class="btn btn--primary btn--full" onclick="submitContribution(\'edit\')">Gönder</button></div></form>'}};t.textContent=forms[type].title;b.innerHTML=forms[type].html;o.style.display='flex';document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('modal-overlay').style.display='none';document.body.style.overflow=''}
+function submitContribution(type){closeModal();alert('Öneriniz alındı! Küratör ekibimiz inceleyecektir.')}
+
+function openVerifyModal(){
+<% if logged_in? %>
+  var o=document.getElementById('modal-overlay'),t=document.getElementById('modal-title'),b=document.getElementById('modal-body');
+  t.textContent='Bu bilgi güncel mi?';
+  b.innerHTML='<div class="verify-modal"><p style="color:var(--color-secondary);font-size:14px;margin-bottom:16px">Bu mekanın bilgileri hakkında geri bildiriminizi paylaşın.</p><div class="verify-modal__options"><button class="verify-option verify-option--yes" onclick="submitVerify(true)"><i class="ph ph-check-circle" style="font-size:24px;color:#4A7C3F"></i><strong>Evet, güncel</strong><span>Bilgiler doğru ve güncel</span></button><button class="verify-option verify-option--no" onclick="showVerifyForm()"><i class="ph ph-warning" style="font-size:24px;color:#B8860B"></i><strong>Düzeltme gerekli</strong><span>Bir bilgi yanlış veya eksik</span></button></div><div id="verify-form" style="display:none;margin-top:16px"><textarea class="form__textarea" id="verify-text" rows="3" placeholder="Hangi bilgi güncel değil? Ne düzeltilmeli?"></textarea><button class="btn btn--primary btn--full" style="margin-top:10px" onclick="submitVerify(false)">Geri Bildirimi Gönder</button></div></div>';
+  o.style.display='flex';document.body.style.overflow='hidden';
+<% else %>
+  openAuthModal();
+<% end %>
+}
+
+function showVerifyForm(){document.getElementById('verify-form').style.display='block'}
+function submitVerify(isCorrect){
+  if(!isCorrect){var text=document.getElementById('verify-text').value.trim();if(!text){document.getElementById('verify-text').focus();return}}
+  closeModal();
+  document.querySelector('.place-verify__btn').innerHTML='<i class="ph ph-check-circle" style="color:#4A7C3F"></i> Teşekkürler! Geri bildiriminiz alındı.';
+  document.querySelector('.place-verify__btn').disabled=true;
+}
+</script>

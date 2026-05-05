@@ -1,0 +1,131 @@
+<% content_for :admin_title, "Dashboard" %>
+
+<div class="admin-stats">
+  <div class="admin-stat"><div class="admin-stat__num"><%= @approved_places %></div><div class="admin-stat__label">Onaylı Mekan</div></div>
+  <div class="admin-stat"><div class="admin-stat__num"><%= @pending_places %></div><div class="admin-stat__label">Bekleyen Mekan</div></div>
+  <div class="admin-stat"><div class="admin-stat__num"><%= @pending_contributions %></div><div class="admin-stat__label">Bekleyen Katkı</div></div>
+  <div class="admin-stat"><div class="admin-stat__num"><%= @total_users %></div><div class="admin-stat__label">Kullanıcı</div></div>
+  <div class="admin-stat"><div class="admin-stat__num"><%= @total_books %></div><div class="admin-stat__label">Kitap</div></div>
+  <div class="admin-stat"><div class="admin-stat__num"><%= @total_media %></div><div class="admin-stat__label">Medya</div></div>
+</div>
+
+<div class="admin-card">
+  <h3 style="font-size:15px; font-weight:600; margin-bottom:12px">Bekleyen Katkılar</h3>
+  <% if @recent_contributions.any? %>
+    <table class="admin-table">
+      <thead><tr><th>Kullanıcı</th><th>Tür</th><th>Mekan</th><th>Tarih</th><th></th></tr></thead>
+      <tbody>
+        <% @recent_contributions.each do |c| %>
+          <tr>
+            <td><%= c.user.name %></td>
+            <td><%= c.contribution_type %></td>
+            <td><%= c.place&.name %></td>
+            <td><%= c.created_at.strftime('%d.%m.%Y') %></td>
+            <td><a href="/admin/contributions" class="admin-btn admin-btn--sm">İncele</a></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p style="color:#6B7280; font-size:13px">Bekleyen katkı yok.</p>
+  <% end %>
+</div>
+
+<div class="admin-card">
+  <h3 style="font-size:15px; font-weight:600; margin-bottom:12px">Son Kayıt Olan Kullanıcılar</h3>
+  <table class="admin-table">
+    <thead><tr><th>İsim</th><th>Username</th><th>E-posta</th><th>Rol</th><th>Tarih</th></tr></thead>
+    <tbody>
+      <% @recent_users.each do |u| %>
+        <tr>
+          <td><%= u.name %></td>
+          <td>@<%= u.username %></td>
+          <td><%= u.email %></td>
+          <td><span class="admin-badge admin-badge--<%= u.role %>"><%= u.role %></span></td>
+          <td><%= u.created_at.strftime('%d.%m.%Y') %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="admin-card">
+  <h3 style="font-size:15px; font-weight:600; margin-bottom:12px">API Durumu</h3>
+  <table class="admin-table">
+    <thead><tr><th>Servis</th><th>Durum</th><th>Key</th><th>Kullanım</th></tr></thead>
+    <tbody>
+      <tr><td><i class="ph ph-book-open" style="color:#1B3A5C"></i> Google Books API</td><td><span class="admin-badge admin-badge--approved"><%= ENV['GOOGLE_API_KEY'].present? ? 'Aktif' : 'Kapalı' %></span></td><td><code><%= ENV['GOOGLE_API_KEY']&.first(10) %>...</code></td><td>Kitap arama, zenginleştirme</td></tr>
+      <tr><td><i class="ph ph-youtube-logo" style="color:#DC2626"></i> YouTube Data API</td><td><span class="admin-badge admin-badge--approved"><%= ENV['GOOGLE_API_KEY'].present? ? 'Aktif' : 'Kapalı' %></span></td><td><code>Aynı key</code></td><td>Belgesel arama</td></tr>
+      <tr><td><i class="ph ph-camera" style="color:#05A081"></i> Pexels API</td><td><span class="admin-badge admin-badge--<%= ENV['PEXELS_API_KEY'].present? ? 'approved' : 'rejected' %>"><%= ENV['PEXELS_API_KEY'].present? ? 'Aktif' : 'Kapalı' %></span></td><td><code><%= ENV['PEXELS_API_KEY'].present? ? ENV['PEXELS_API_KEY'].first(10) + '...' : 'Tanımsız' %></code></td><td>Mekan görselleri</td></tr>
+      <tr><td><i class="ph ph-image" style="color:#111"></i> Unsplash API</td><td><span class="admin-badge admin-badge--<%= ENV['UNSPLASH_ACCESS_KEY'].present? ? 'approved' : 'rejected' %>"><%= ENV['UNSPLASH_ACCESS_KEY'].present? ? 'Aktif' : 'Kapalı' %></span></td><td><code><%= ENV['UNSPLASH_ACCESS_KEY'].present? ? ENV['UNSPLASH_ACCESS_KEY'].first(10) + '...' : 'Tanımsız' %></code></td><td>Mekan görselleri (yedek)</td></tr>
+      <tr><td><i class="ph ph-envelope" style="color:#7C3AED"></i> Resend (E-posta)</td><td><span class="admin-badge admin-badge--<%= ENV['RESEND_API_KEY'].present? ? 'approved' : 'rejected' %>"><%= ENV['RESEND_API_KEY'].present? ? 'Aktif' : 'Kapalı' %></span></td><td><code><%= ENV['RESEND_API_KEY']&.first(10) %>...</code></td><td>İletişim, şifre sıfırlama</td></tr>
+      <tr><td><i class="ph ph-globe" style="color:#374151"></i> Wikipedia API</td><td><span class="admin-badge admin-badge--approved">Aktif</span></td><td><code>Key gerektirmez</code></td><td>Tarihçe zenginleştirme</td></tr>
+      <tr><td><i class="ph ph-images" style="color:#374151"></i> Wikimedia Commons</td><td><span class="admin-badge admin-badge--approved">Aktif</span></td><td><code>Key gerektirmez</code></td><td>Tarihi görseller</td></tr>
+      <tr><td><i class="ph ph-book-open" style="color:#374151"></i> Open Library</td><td><span class="admin-badge admin-badge--approved">Aktif</span></td><td><code>Key gerektirmez</code></td><td>Kitap meta verisi</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<%# Zenginleştirme Paneli %>
+<div class="admin-card">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px">
+    <h3 style="font-size:15px; font-weight:600"><i class="ph ph-clock-counter-clockwise"></i> Tarihte Bugün</h3>
+    <span style="font-size:12px; color:#6B7280"><%= TodayInHistoryService.miladi_date %> / <%= TodayInHistoryService.hijri_date %></span>
+  </div>
+  <% today_events = TodayInHistoryService.today_events %>
+  <% today_key = Date.today.strftime("%m-%d") %>
+  <% is_exact = TodayInHistoryService::EVENTS.key?(today_key) %>
+  <% unless is_exact %>
+    <p style="font-size:11px; color:#9CA3AF; margin-bottom:8px; font-style:italic"><i class="ph ph-info"></i> Bugün için özel olay tanımlı değil — rastgele olaylar gösteriliyor.</p>
+  <% end %>
+  <div style="display:flex; flex-direction:column; gap:8px">
+    <% today_events&.each do |event| %>
+      <div style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; background:#F9FAFB; border-radius:8px; border:1px solid #E5E7EB">
+        <span style="font-size:12px; font-weight:700; color:var(--color-primary); min-width:40px"><%= event[:year] %></span>
+        <span style="font-size:13px; color:#374151; line-height:1.4"><%= event[:text] %></span>
+      </div>
+    <% end %>
+  </div>
+  <div style="margin-top:12px; padding-top:12px; border-top:1px solid #E5E7EB">
+    <p style="font-size:11px; color:#9CA3AF; margin-bottom:6px"><strong>Kaynak:</strong> TodayInHistoryService — Statik veri (EVENTS hash)</p>
+    <p style="font-size:11px; color:#9CA3AF"><strong>Toplam kayıtlı gün:</strong> <%= TodayInHistoryService::EVENTS.keys.size %> gün, <%= TodayInHistoryService::EVENTS.values.flatten.size %> olay</p>
+    <p style="font-size:11px; color:#DC2626; margin-top:4px"><i class="ph ph-warning"></i> Veri seti kısıtlı — daha fazla tarihsel olay eklenmeli.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px">
+    <h3 style="font-size:15px; font-weight:600">Veri Zenginleştirme</h3>
+    <form action="/admin/enrich_all" method="post" style="margin:0">
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      <button type="submit" class="admin-btn admin-btn--primary" onclick="return confirm('Tüm eksik mekanlar zenginleştirilecek. Devam?')">
+        <i class="ph ph-magic-wand"></i> Tümünü Zenginleştir
+      </button>
+    </form>
+  </div>
+  <p style="font-size:12px; color:#6B7280; margin-bottom:12px">
+    Wikipedia, YouTube ve Google Books'tan otomatik veri çeker. Eksik tarihçesi olan mekanlar aşağıda listelenir.
+  </p>
+  <% if @places_for_enrichment.any? %>
+    <table class="admin-table">
+      <thead><tr><th>Mekan</th><th>Tarihçe</th><th>Medya</th><th></th></tr></thead>
+      <tbody>
+        <% @places_for_enrichment.each do |p| %>
+          <tr>
+            <td><a href="/places/<%= p.slug %>" target="_blank"><%= p.name %></a></td>
+            <td><%= p.long_description.present? ? "#{p.long_description.length} karakter" : "<span style='color:#DC2626'>Eksik</span>".html_safe %></td>
+            <td><%= p.media.count %> medya</td>
+            <td>
+              <form action="/admin/enrich/<%= p.id %>" method="post" style="margin:0; display:inline">
+                <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+                <button type="submit" class="admin-btn admin-btn--sm"><i class="ph ph-magic-wand"></i> Zenginleştir</button>
+              </form>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p style="color:#4A7C3F; font-size:13px"><i class="ph ph-check-circle"></i> Tüm mekanların tarihçesi dolu.</p>
+  <% end %>
+</div>

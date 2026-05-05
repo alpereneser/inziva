@@ -1,0 +1,13 @@
+<div class="login-card">
+  <h1>Admin Paneli</h1>
+  <p>Yönetim paneline erişmek için giriş yapın.</p>
+  <% if flash[:alert] %><div class="login-alert"><%= flash[:alert] %></div><% end %>
+  <form action="/admin/login" method="post">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <label>E-posta</label>
+    <input type="email" name="email" placeholder="admin@inziva.net" required autofocus>
+    <label>Şifre</label>
+    <input type="password" name="password" placeholder="••••••••" required>
+    <button type="submit">Giriş Yap</button>
+  </form>
+</div>

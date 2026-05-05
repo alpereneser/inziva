@@ -1,0 +1,30 @@
+<% content_for :admin_title, "Kullanıcı Yönetimi" %>
+
+<div class="admin-card" style="padding:0; overflow:hidden">
+  <table class="admin-table">
+    <thead><tr><th>İsim</th><th>Username</th><th>E-posta</th><th>Rol</th><th>Kayıt</th><th></th></tr></thead>
+    <tbody>
+      <% @users.each do |u| %>
+        <tr>
+          <td><strong><%= u.name %></strong></td>
+          <td>@<%= u.username %></td>
+          <td><%= u.email %></td>
+          <td><span class="admin-badge admin-badge--<%= u.role %>"><%= u.role %></span></td>
+          <td><%= u.created_at.strftime('%d.%m.%Y') %></td>
+          <td>
+            <form action="/admin/users/<%= u.id %>/update_role" method="post" style="display:flex; gap:4px; margin:0">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <input type="hidden" name="_method" value="patch">
+              <select name="role" style="padding:4px 8px; border:1px solid #E5E7EB; border-radius:4px; font-size:11px">
+                <option value="user" <%= 'selected' if u.user? %>>User</option>
+                <option value="curator" <%= 'selected' if u.curator? %>>Curator</option>
+                <option value="admin" <%= 'selected' if u.admin? %>>Admin</option>
+              </select>
+              <button class="admin-btn admin-btn--sm">Güncelle</button>
+            </form>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,26 @@
+<% content_for :admin_title, "Kitap Yönetimi" %>
+
+<div style="margin-bottom:16px"><a href="/admin/books/new" class="admin-btn admin-btn--primary">+ Yeni Kitap Ekle</a></div>
+
+<div class="admin-card" style="padding:0; overflow:hidden">
+  <table class="admin-table">
+    <thead><tr><th>Kitap</th><th>Yazar</th><th>Yayınevi</th><th>Yıl</th><th>Bağlı Mekan</th><th></th></tr></thead>
+    <tbody>
+      <% @books.each do |book| %>
+        <tr>
+          <td><strong><%= book.title %></strong></td>
+          <td><%= book.author.name %></td>
+          <td><%= book.publisher %></td>
+          <td><%= book.year %></td>
+          <td><%= book.places.map(&:name).join(', ').presence || '—' %></td>
+          <td>
+            <form action="/admin/books/<%= book.id %>" method="post" style="margin:0" data-confirm="Bu kitap silinecek." data-confirm-title="Kitap Sil" data-confirm-btn="Sil" data-confirm-danger="true">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %><input type="hidden" name="_method" value="delete">
+              <button class="admin-btn admin-btn--sm admin-btn--danger">Sil</button>
+            </form>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

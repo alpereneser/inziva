@@ -1,0 +1,305 @@
+<%# Külliyat — Mekanların ardındaki bilgi dünyası %>
+<main class="kulliyat-page">
+  <div class="kulliyat-container">
+    <header class="kulliyat-header">
+      <h1 class="kulliyat-header__title">Külliyat</h1>
+      <p class="kulliyat-header__desc">Mekanların ardındaki bilgi dünyası. Kitaplar, yazarlar, belgeseller ve tarihî kaynaklar.</p>
+    </header>
+
+    <%# Konu Bazlı Keşif — Gerçek kategori istatistikleri %>
+    <section class="topics-section">
+      <% @topics.each do |topic| %>
+        <a href="/kulliyat?topic=<%= topic[:name].parameterize %>" class="topic-card <%= 'topic-card--active' if params[:topic] == topic[:name].parameterize %>">
+          <div class="topic-card__header">
+            <i class="ph ph-<%= topic[:icon] %>" style="font-size:20px; color:<%= topic[:color] %>"></i>
+            <h3 class="topic-card__name"><%= topic[:name] %></h3>
+          </div>
+          <div class="topic-card__stats">
+            <span><strong><%= topic[:books] %></strong> kitap</span>
+            <span><strong><%= topic[:places] %></strong> mekan</span>
+            <span><strong><%= topic[:media] %></strong> belgesel</span>
+          </div>
+        </a>
+      <% end %>
+    </section>
+
+    <%# Aktif filtre göstergesi %>
+    <% if @filtered_category %>
+      <div class="kulliyat-filter-bar">
+        <span><i class="ph ph-funnel"></i> <strong><%= @filtered_category.name %></strong> kategorisi gösteriliyor</span>
+        <a href="/kulliyat" class="kulliyat-filter-bar__clear"><i class="ph ph-x"></i> Filtreyi Kaldır</a>
+      </div>
+    <% end %>
+
+    <%# Tür Sekmeleri %>
+    <div class="kulliyat-tabs">
+      <a href="<%= params[:topic].present? ? "/kulliyat?topic=#{params[:topic]}" : '/kulliyat' %>" class="kulliyat-tab <%= 'kulliyat-tab--active' unless params[:type].present? || params[:sort].present? %>">
+        <i class="ph ph-squares-four"></i> Tümü
+      </a>
+      <a href="<%= params[:topic].present? ? "/kulliyat?topic=#{params[:topic]}&type=books" : '/kulliyat?type=books' %>" class="kulliyat-tab <%= 'kulliyat-tab--active' if params[:type] == 'books' %>">
+        <i class="ph ph-book-open"></i> Kitaplar (<%= @books.size %>)
+      </a>
+      <a href="<%= params[:topic].present? ? "/kulliyat?topic=#{params[:topic]}&type=authors" : '/kulliyat?type=authors' %>" class="kulliyat-tab <%= 'kulliyat-tab--active' if params[:type] == 'authors' %>">
+        <i class="ph ph-user"></i> Yazarlar (<%= @authors.size %>)
+      </a>
+      <a href="<%= params[:topic].present? ? "/kulliyat?topic=#{params[:topic]}&type=media" : '/kulliyat?type=media' %>" class="kulliyat-tab <%= 'kulliyat-tab--active' if params[:type] == 'media' %>">
+        <i class="ph ph-film-strip"></i> Belgeseller (<%= @media.size %>)
+      </a>
+      <a href="<%= params[:topic].present? ? "/kulliyat?topic=#{params[:topic]}&type=places" : '/kulliyat?type=places' %>" class="kulliyat-tab <%= 'kulliyat-tab--active' if params[:type] == 'places' %>">
+        <i class="ph ph-map-pin"></i> Mekanlar (<%= @places.size %>)
+      </a>
+      <a href="<%= params[:topic].present? ? "/kulliyat?topic=#{params[:topic]}&type=places&sort=year" : '/kulliyat?type=places&sort=year' %>" class="kulliyat-tab <%= 'kulliyat-tab--active' if params[:sort] == 'year' %>">
+        <i class="ph ph-clock-counter-clockwise"></i> Kronolojik
+      </a>
+    </div>
+
+    <%# İçerik Grid %>
+    <div class="kulliyat-grid">
+      <%# Kitaplar %>
+      <% if !params[:type].present? || params[:type] == 'books' %>
+        <% @books.each do |book| %>
+          <% book_place = book.places.first %>
+          <% if book_place %>
+            <a href="/places/<%= book_place.slug %>" class="kulliyat-card kulliyat-card--link">
+          <% else %>
+            <article class="kulliyat-card">
+          <% end %>
+            <div class="kulliyat-card__icon" style="background:#1B3A5C">
+              <i class="ph ph-book-open" style="font-size:20px; color:white"></i>
+            </div>
+            <div class="kulliyat-card__body">
+              <div class="kulliyat-card__type" style="color:#1B3A5C">Kitap</div>
+              <h3 class="kulliyat-card__title"><%= book.title %></h3>
+              <p class="kulliyat-card__meta"><%= book.author.name %> · <%= book.year %></p>
+              <% if book.summary.present? %>
+                <p class="kulliyat-card__desc"><%= truncate(book.summary, length: 120) %></p>
+              <% end %>
+              <% if book.places.any? %>
+                <div class="kulliyat-card__places">
+                  <i class="ph ph-map-pin" style="font-size:12px"></i>
+                  <%= book.places.map(&:name).join(', ') %>
+                </div>
+              <% end %>
+            </div>
+          <% if book_place %>
+            </a>
+          <% else %>
+            </article>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# Yazarlar %>
+      <% if !params[:type].present? || params[:type] == 'authors' %>
+        <% @authors.each do |author| %>
+          <a href="/authors/<%= author.slug %>" class="kulliyat-card kulliyat-card--link">
+            <div class="kulliyat-card__icon" style="background:#8B4513">
+              <i class="ph ph-user" style="font-size:20px; color:white"></i>
+            </div>
+            <div class="kulliyat-card__body">
+              <div class="kulliyat-card__type" style="color:#8B4513">Yazar</div>
+              <h3 class="kulliyat-card__title"><%= author.name %></h3>
+              <p class="kulliyat-card__meta"><%= author.birth_year %> · <%= author.expertise %></p>
+              <% if author.bio.present? %>
+                <p class="kulliyat-card__desc"><%= truncate(author.bio, length: 100) %></p>
+              <% end %>
+            </div>
+          </a>
+        <% end %>
+      <% end %>
+
+      <%# Medya %>
+      <% if !params[:type].present? || params[:type] == 'media' %>
+        <% @media.each do |m| %>
+          <% if m.place %>
+            <a href="/places/<%= m.place.slug %>" class="kulliyat-card kulliyat-card--link">
+          <% else %>
+            <article class="kulliyat-card">
+          <% end %>
+            <div class="kulliyat-card__icon" style="background:#4A7C3F">
+              <i class="ph ph-film-strip" style="font-size:20px; color:white"></i>
+            </div>
+            <div class="kulliyat-card__body">
+              <div class="kulliyat-card__type" style="color:#4A7C3F">Belgesel</div>
+              <h3 class="kulliyat-card__title"><%= m.title %></h3>
+              <p class="kulliyat-card__meta"><%= m.source %><%= m.duration.present? ? " · #{m.duration}" : "" %></p>
+              <% if m.place %>
+                <div class="kulliyat-card__places">
+                  <i class="ph ph-map-pin" style="font-size:12px"></i>
+                  <%= m.place.name %>
+                </div>
+              <% end %>
+            </div>
+          <% if m.place %>
+            </a>
+          <% else %>
+            </article>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# Mekanlar %>
+      <% if params[:type] == 'places' || params[:sort] == 'year' %>
+        <% @places.each do |place| %>
+          <a href="/places/<%= place.slug %>" class="kulliyat-card kulliyat-card--link">
+            <div class="kulliyat-card__icon" style="background:<%= place.category.color %>">
+              <i class="ph ph-<%= place.category.icon %>" style="font-size:20px; color:white"></i>
+            </div>
+            <div class="kulliyat-card__body">
+              <div class="kulliyat-card__type" style="color:<%= place.category.color %>"><%= place.category.name %></div>
+              <h3 class="kulliyat-card__title"><%= place.name %></h3>
+              <p class="kulliyat-card__meta">
+                <%= place.district %>, <%= place.city || 'İstanbul' %>
+                <%= place.year.present? ? " · #{place.year}" : "" %>
+              </p>
+              <% if place.description.present? %>
+                <p class="kulliyat-card__desc"><%= truncate(place.description, length: 100) %></p>
+              <% end %>
+              <div class="kulliyat-card__richness">
+                <% if place.books_count > 0 %><span><i class="ph ph-book-open"></i> <%= place.books_count %></span><% end %>
+                <% if place.media_count > 0 %><span><i class="ph ph-film-strip"></i> <%= place.media_count %></span><% end %>
+              </div>
+            </div>
+          </a>
+        <% end %>
+      <% end %>
+
+      <%# Boş durum %>
+      <% if (@books.empty? && @authors.empty? && @media.empty? && !params[:type].present?) || 
+            (params[:type] == 'books' && @books.empty?) ||
+            (params[:type] == 'authors' && @authors.empty?) ||
+            (params[:type] == 'media' && @media.empty?) ||
+            (params[:type] == 'places' && @places.empty?) %>
+        <div class="kulliyat-empty">
+          <i class="ph ph-book-open" style="font-size:32px; color:var(--color-border)"></i>
+          <p>Bu kategoride henüz içerik bulunmuyor.</p>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Fihrist %>
+    <section class="fihrist">
+      <h2 class="fihrist__title">Fihrist (A-Z)</h2>
+      <div class="fihrist__letters">
+        <% ('A'..'Z').each do |letter| %>
+          <a href="/kulliyat?letter=<%= letter %>" class="fihrist__letter <%= 'fihrist__letter--active' if params[:letter] == letter %>"><%= letter %></a>
+        <% end %>
+      </div>
+      <% if params[:letter].present? %>
+        <div class="fihrist__content">
+          <ul class="fihrist__list">
+            <% @books.select { |b| b.title.start_with?(params[:letter]) }.each do |book| %>
+              <li class="fihrist__item"><i class="ph ph-book-open" style="color:#1B3A5C"></i> <span><%= book.title %></span> <small>Kitap · <%= book.author.name %></small></li>
+            <% end %>
+            <% @authors.select { |a| a.name.start_with?(params[:letter]) }.each do |author| %>
+              <li class="fihrist__item"><i class="ph ph-user" style="color:#8B4513"></i> <span><%= author.name %></span> <small>Yazar</small></li>
+            <% end %>
+            <% @places.select { |p| p.name.start_with?(params[:letter]) }.each do |place| %>
+              <li class="fihrist__item"><i class="ph ph-map-pin" style="color:<%= place.category.color %>"></i> <a href="/places/<%= place.slug %>"><%= place.name %></a> <small><%= place.category.name %></small></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </section>
+  </div>
+</main>
+
+<style>
+/* Filtre bar */
+.kulliyat-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #F0F9FF;
+  border: 1px solid #BAE6FD;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #0369A1;
+}
+.kulliyat-filter-bar__clear {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #DC2626;
+  text-decoration: none;
+}
+.kulliyat-filter-bar__clear:hover { text-decoration: underline; }
+
+/* Topic kartları iyileştirme */
+.topic-card--active {
+  border-color: var(--color-primary) !important;
+  background: #F0F9FF !important;
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.1);
+}
+.topic-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.topic-card__stats strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Mekan zenginlik göstergesi */
+.kulliyat-card__richness {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--color-secondary);
+}
+.kulliyat-card__richness span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Boş durum */
+.kulliyat-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--color-secondary);
+  font-size: 14px;
+}
+.kulliyat-empty i { margin-bottom: 8px; display: block; }
+
+/* Tıklanabilir kart */
+.kulliyat-card--link {
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+.kulliyat-card--link:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* Mekan bağlantıları */
+.kulliyat-card__places a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 11px;
+}
+.kulliyat-card__places a:hover { text-decoration: underline; }
+</style>
+
+<script>
+// Aktif tab'a scroll et (mobilde)
+document.addEventListener('DOMContentLoaded', function() {
+  var activeTab = document.querySelector('.kulliyat-tab--active');
+  if (activeTab) {
+    activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+  // Aktif topic karta da scroll
+  var activeTopic = document.querySelector('.topic-card--active');
+  if (activeTopic) {
+    activeTopic.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+});
+</script>

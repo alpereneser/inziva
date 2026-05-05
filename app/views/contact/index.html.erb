@@ -1,0 +1,140 @@
+<%# İletişim Sayfası — Tabbed formlar %>
+<main class="page-container">
+  <div class="page-content" style="max-width:720px; margin:0 auto">
+    <header class="page-header">
+      <h1 class="page-header__title">İletişim</h1>
+      <p class="page-header__desc">İnziva'ya katkıda bulunmak, ekibe katılmak veya görüşlerinizi paylaşmak için aşağıdan uygun formu seçin.</p>
+    </header>
+
+    <% if flash[:notice] %>
+      <div style="padding:14px 16px; background:#D1FAE5; border:1px solid #A7F3D0; border-radius:8px; margin-bottom:20px; font-size:14px; color:#065F46"><i class="ph ph-check-circle"></i> <%= flash[:notice] %></div>
+    <% end %>
+
+    <%# Sekmeler %>
+    <div class="contact-tabs">
+      <button class="contact-tab contact-tab--active" data-tab="curator"><i class="ph ph-seal-check"></i> Küratör Başvurusu</button>
+      <button class="contact-tab" data-tab="career"><i class="ph ph-briefcase"></i> Ekibe Katıl</button>
+      <button class="contact-tab" data-tab="general"><i class="ph ph-chat-circle"></i> Görüş & Destek</button>
+    </div>
+
+    <%# === KÜRATÖR BAŞVURUSU === %>
+    <div class="contact-panel" id="ctab-curator">
+      <div class="contact-panel__intro">
+        <h2>Küratör Olun</h2>
+        <p>Küratörler, İnziva'nın bilgi kalitesini koruyan gönüllü editörlerdir. Mekan önerilerini değerlendirir, içerikleri doğrular ve külliyatın zenginleşmesine öncülük ederler.</p>
+        <div class="contact-panel__features">
+          <div class="contact-feature"><i class="ph ph-check-circle" style="color:#4A7C3F"></i> Mekan önerilerini onaylama/reddetme yetkisi</div>
+          <div class="contact-feature"><i class="ph ph-check-circle" style="color:#4A7C3F"></i> İçerik düzenleme ve zenginleştirme</div>
+          <div class="contact-feature"><i class="ph ph-check-circle" style="color:#4A7C3F"></i> Profilinizde "Küratör" rozeti</div>
+          <div class="contact-feature"><i class="ph ph-check-circle" style="color:#4A7C3F"></i> Topluluk kararlarına katılım</div>
+        </div>
+        <p class="contact-panel__note"><strong>Aranan nitelikler:</strong> Tarih, mimari, sanat tarihi, şehir tarihi veya ilgili alanlarda bilgi birikimi. Akademik geçmiş tercih sebebidir ancak zorunlu değildir.</p>
+      </div>
+
+      <form action="/contact" method="post" class="form">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="subject" value="curator">
+        <div class="form__row-2">
+          <div class="form__group"><label class="form__label">Ad Soyad *</label><input type="text" name="name" class="form__input" required></div>
+          <div class="form__group"><label class="form__label">E-posta *</label><input type="email" name="email" class="form__input" required></div>
+        </div>
+        <div class="form__group"><label class="form__label">Uzmanlık Alanı *</label><input type="text" name="expertise" class="form__input" placeholder="Örn: Osmanlı Mimarisi, Şehir Tarihi, İslam Sanatı" required></div>
+        <div class="form__row-2">
+          <div class="form__group"><label class="form__label">Kurum / Üniversite</label><input type="text" name="institution" class="form__input" placeholder="Varsa"></div>
+          <div class="form__group"><label class="form__label">LinkedIn / Web Sitesi</label><input type="url" name="website" class="form__input" placeholder="https://..."></div>
+        </div>
+        <div class="form__group"><label class="form__label">Neden küratör olmak istiyorsunuz? *</label><textarea name="message" class="form__textarea" rows="4" placeholder="Motivasyonunuz, deneyimleriniz ve katkıda bulunmak istediğiniz alanlar..." required></textarea></div>
+        <div class="form__actions"><button type="submit" class="btn btn--primary btn--full">Başvuruyu Gönder</button></div>
+      </form>
+    </div>
+
+    <%# === EKİBE KATIL === %>
+    <div class="contact-panel" id="ctab-career" style="display:none">
+      <div class="contact-panel__intro">
+        <h2>Ekibe Katılın</h2>
+        <p>İnziva, bağımsız ve kar amacı gütmeyen bir projedir. Yazılım, tasarım, içerik üretimi veya topluluk yönetimi alanlarında gönüllü katkıda bulunmak isteyenleri arıyoruz.</p>
+        <div class="contact-panel__features">
+          <div class="contact-feature"><i class="ph ph-code" style="color:var(--color-primary)"></i> <strong>Yazılım:</strong> Ruby on Rails, JavaScript, CSS</div>
+          <div class="contact-feature"><i class="ph ph-paint-brush" style="color:var(--color-primary)"></i> <strong>Tasarım:</strong> UI/UX, mobil tasarım, grafik</div>
+          <div class="contact-feature"><i class="ph ph-pencil-simple" style="color:var(--color-primary)"></i> <strong>İçerik:</strong> Araştırma, yazarlık, çeviri</div>
+          <div class="contact-feature"><i class="ph ph-megaphone" style="color:var(--color-primary)"></i> <strong>Topluluk:</strong> Sosyal medya, etkinlik, iletişim</div>
+        </div>
+        <p class="contact-panel__note">Tam zamanlı veya yarı zamanlı, uzaktan çalışma. Projenin büyümesine doğrudan katkıda bulunma fırsatı.</p>
+      </div>
+
+      <form action="/contact" method="post" class="form">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="subject" value="join">
+        <div class="form__row-2">
+          <div class="form__group"><label class="form__label">Ad Soyad *</label><input type="text" name="name" class="form__input" required></div>
+          <div class="form__group"><label class="form__label">E-posta *</label><input type="email" name="email" class="form__input" required></div>
+        </div>
+        <div class="form__group"><label class="form__label">İlgilendiğiniz Alan *</label>
+          <select name="expertise" class="form__select" required>
+            <option value="">Seçiniz...</option>
+            <option value="Yazılım Geliştirme">Yazılım Geliştirme</option>
+            <option value="UI/UX Tasarım">UI/UX Tasarım</option>
+            <option value="İçerik Üretimi">İçerik Üretimi / Araştırma</option>
+            <option value="Topluluk Yönetimi">Topluluk Yönetimi</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+        </div>
+        <div class="form__group"><label class="form__label">Portföy / GitHub / LinkedIn</label><input type="url" name="website" class="form__input" placeholder="https://..."></div>
+        <div class="form__group"><label class="form__label">Kendinizi tanıtın *</label><textarea name="message" class="form__textarea" rows="4" placeholder="Deneyimleriniz, yetenekleriniz ve projeye nasıl katkıda bulunabileceğiniz..." required></textarea></div>
+        <div class="form__actions"><button type="submit" class="btn btn--primary btn--full">Başvuruyu Gönder</button></div>
+      </form>
+    </div>
+
+    <%# === GÖRÜŞ & DESTEK === %>
+    <div class="contact-panel" id="ctab-general" style="display:none">
+      <div class="contact-panel__intro">
+        <h2>Görüş & Destek</h2>
+        <p>Önerileriniz, geri bildirimleriniz veya herhangi bir sorunuz için bize yazın. Her mesajı okuyoruz ve en kısa sürede dönüş yapıyoruz.</p>
+      </div>
+
+      <form action="/contact" method="post" class="form">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="subject" value="general">
+        <div class="form__row-2">
+          <div class="form__group"><label class="form__label">Ad Soyad *</label><input type="text" name="name" class="form__input" required></div>
+          <div class="form__group"><label class="form__label">E-posta *</label><input type="email" name="email" class="form__input" required></div>
+        </div>
+        <div class="form__group"><label class="form__label">Konu</label>
+          <select name="topic" class="form__select">
+            <option value="Öneri">Öneri / Geri bildirim</option>
+            <option value="Hata">Hata bildirimi</option>
+            <option value="Soru">Soru</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+        </div>
+        <div class="form__group"><label class="form__label">Mesajınız *</label><textarea name="message" class="form__textarea" rows="5" placeholder="Mesajınızı yazın..." required></textarea></div>
+        <div class="form__actions"><button type="submit" class="btn btn--primary btn--full">Gönder</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<style>
+.contact-tabs { display:flex; gap:4px; border-bottom:1px solid var(--color-border); margin-bottom:24px; overflow-x:auto; scrollbar-width:none; }
+.contact-tabs::-webkit-scrollbar { display:none; }
+.contact-tab { display:flex; align-items:center; gap:6px; padding:12px 16px; border:none; background:none; font-family:var(--font-sans); font-size:14px; font-weight:500; color:var(--color-secondary); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all 150ms; }
+.contact-tab:hover { color:var(--color-text); }
+.contact-tab--active { color:var(--color-primary); border-bottom-color:var(--color-primary); }
+.contact-panel__intro { margin-bottom:24px; }
+.contact-panel__intro h2 { font-size:20px; font-weight:700; color:var(--color-text); margin-bottom:8px; }
+.contact-panel__intro p { font-size:14px; color:var(--color-secondary); line-height:1.6; margin-bottom:12px; }
+.contact-panel__features { display:flex; flex-direction:column; gap:8px; margin:16px 0; }
+.contact-feature { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--color-text); }
+.contact-panel__note { font-size:13px; color:var(--color-secondary); padding:12px; background:#F9FAFB; border-radius:8px; border:1px solid var(--color-border); line-height:1.5; }
+</style>
+
+<script>
+document.querySelectorAll('.contact-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.contact-tab').forEach(t => t.classList.remove('contact-tab--active'));
+    tab.classList.add('contact-tab--active');
+    document.querySelectorAll('.contact-panel').forEach(p => p.style.display = 'none');
+    document.getElementById('ctab-' + tab.dataset.tab).style.display = 'block';
+  });
+});
+</script>

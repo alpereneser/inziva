@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <%= display_meta_tags(site: 'İnziva', separator: '—', reverse: true) %>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#1B3A5C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="İnziva">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="yandex-verification" content="ce1c871efb756c28">
+
+    <%# Open Graph — AI chatbot'lar ve sosyal medya paylaşımı için %>
+    <meta property="og:site_name" content="İnziva">
+    <meta property="og:locale" content="tr_TR">
+    <%= yield :og_tags %>
+    <% unless content_for?(:og_tags) %>
+      <meta property="og:title" content="<%= content_for?(:title) ? yield(:title) : 'İnziva — Mekanların Külliyatı' %>">
+      <meta property="og:description" content="Türkiye'deki tarihi mekanların külliyatını keşfedin. Tarihçe, kitaplar, belgeseller ve akademik kaynaklar.">
+      <meta property="og:type" content="website">
+      <meta property="og:url" content="<%= request.original_url %>">
+      <meta property="og:image" content="https://inziva.net/logos/inziva-beyaz-arkaplan-logo.png">
+    <% end %>
+    <meta name="twitter:card" content="summary_large_image">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon/favicon-96x96.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <%# MapLibre GL JS %>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+    <%# Turbo Drive importmap'ten yükleniyor %>
+
+    <%# Phosphor Icons %>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+
+    <%# Inter Font (Bunny Fonts - Google Fonts alternatifi, GDPR uyumlu) %>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
+
+    <%# Analytics (Plausible — gizlilik uyumlu, çerez yok) %>
+    <%# <script defer data-domain="inziva.net" src="https://plausible.io/js/script.js"></script> %>
+
+    <%# Google Analytics (GA4) %>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MRCG1GFHVK"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-MRCG1GFHVK', {
+        page_title: document.title,
+        send_page_view: true,
+        // Özel boyutlar (custom dimensions)
+        custom_map: {
+          'dimension1': 'user_type',
+          'dimension2': 'page_category'
+        }
+      });
+    </script>
+
+    <%# JSON-LD Structured Data %>
+    <script type="application/ld+json"><%= raw organization_json_ld %></script>
+    <%= yield :structured_data %>
+
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="<%= 'home-page' if controller_name == 'home' %><%= ' kulliyat-body' if controller_name == 'kulliyat' %><%= ' place-detail-body' if controller_name == 'places' %><%= ' cities-body' if controller_name == 'cities' %><%= ' profile-body' if controller_name == 'profile' %><%= ' users-body' if controller_name == 'users' %><%= ' suggest-body' if controller_name == 'suggest' %>">
+    <%# Loading bar %>
+    <div class="page-loading-bar" id="page-loading-bar"></div>
+
+    <%# Mobil Onboarding (ilk ziyarette) %>
+    <% unless logged_in? %>
+      <div class="onboarding-overlay" id="onboarding-overlay" style="display:none">
+        <div class="onboarding-slides" id="onboarding-slides">
+          <div class="onboarding-slide onboarding-slide--active" data-slide="0">
+            <div class="onboarding-slide__icon"><i class="ph ph-compass" style="font-size:48px; color:var(--color-primary)"></i></div>
+            <h2>Mekanları Keşfedin</h2>
+            <p>Tarihi yapılar, camiler, kütüphaneler ve tabiat alanlarını harita veya liste üzerinden keşfedin.</p>
+          </div>
+          <div class="onboarding-slide" data-slide="1">
+            <div class="onboarding-slide__icon"><i class="ph ph-book-open" style="font-size:48px; color:var(--color-primary)"></i></div>
+            <h2>Külliyatı Öğrenin</h2>
+            <p>Her mekanın tarihçesini, ilgili kitapları ve belgeselleri tek bir sayfada bulun.</p>
+          </div>
+          <div class="onboarding-slide" data-slide="2">
+            <div class="onboarding-slide__icon"><i class="ph ph-users-three" style="font-size:48px; color:var(--color-primary)"></i></div>
+            <h2>Topluluğa Katılın</h2>
+            <p>Mekan önerin, kütüphanenizi oluşturun, külliyatın büyümesine katkıda bulunun.</p>
+          </div>
+        </div>
+        <div class="onboarding-dots">
+          <span class="onboarding-dot onboarding-dot--active" data-dot="0"></span>
+          <span class="onboarding-dot" data-dot="1"></span>
+          <span class="onboarding-dot" data-dot="2"></span>
+        </div>
+        <div class="onboarding-actions">
+          <button class="onboarding-skip" id="onboarding-skip">Atla</button>
+          <button class="onboarding-next" id="onboarding-next">Devam</button>
+        </div>
+      </div>
+    <% end %>
+    <%# === MASAÜSTÜ ÜST NAVİGASYON (Auth sayfaları hariç) === %>
+    <% unless controller_name == 'auth' || controller_name == 'password_resets' %>
+    <nav class="top-nav">
+      <div class="top-nav__row">
+        <%# Sol: Logo %>
+        <a href="/" class="top-nav__brand">
+          <img src="/logos/inziva-mavi-logo.png" alt="İnziva" class="top-nav__logo">
+        </a>
+
+        <%# Orta: Tab'lar (ikonlu) %>
+        <div class="top-nav__center">
+          <a href="/" class="top-nav__tab <%= 'top-nav__tab--active' if controller_name == 'home' %>">
+            <i class="ph ph-compass"></i>
+            <span>Keşfet</span>
+          </a>
+          <a href="/kulliyat" class="top-nav__tab <%= 'top-nav__tab--active' if controller_name == 'kulliyat' %>">
+            <i class="ph ph-books"></i>
+            <span>Külliyat</span>
+          </a>
+          <a href="/?mode=map" class="top-nav__tab" id="nav-map-link">
+            <i class="ph ph-map-trifold"></i>
+            <span>Harita</span>
+          </a>
+        </div>
+
+        <%# Sağ: Öner + Profil %>
+        <div class="top-nav__right">
+          <a href="<%= logged_in? ? '/suggest' : '#' %>" class="top-nav__action-link" <%= 'data-auth-required' unless logged_in? %>>Mekan Öner</a>
+
+          <% if logged_in? %>
+            <div class="user-menu-wrap">
+              <button class="top-nav__user-btn" id="user-menu-btn">
+                <i class="ph ph-list" style="font-size:14px"></i>
+                <% if current_user.avatar.attached? %>
+                  <img src="<%= url_for(current_user.avatar) %>" alt="" class="top-nav__avatar-img">
+                <% elsif current_user.avatar_url.present? %>
+                  <img src="<%= current_user.avatar_url %>" alt="" class="top-nav__avatar-img">
+                <% else %>
+                  <i class="ph-fill ph-user-circle" style="font-size:26px"></i>
+                <% end %>
+              </button>
+              <div class="user-menu" id="user-menu">
+                <div class="user-menu__header">
+                  <span class="user-menu__name"><%= current_user.name %></span>
+                  <span class="user-menu__username">@<%= current_user.username %></span>
+                </div>
+                <div class="user-menu__divider"></div>
+                <a href="/profile" class="user-menu__item"><i class="ph ph-user"></i> Profil</a>
+                <a href="/saved" class="user-menu__item"><i class="ph ph-heart"></i> Kütüphanem</a>
+                <a href="/suggest" class="user-menu__item"><i class="ph ph-plus-circle"></i> Mekan Öner</a>
+                <div class="user-menu__divider"></div>
+                <a href="/profile/edit" class="user-menu__item"><i class="ph ph-gear"></i> Profili Düzenle</a>
+                <form action="/logout" method="post" style="margin:0">
+                  <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+                  <input type="hidden" name="_method" value="delete">
+                  <button type="submit" class="user-menu__item user-menu__item--danger"><i class="ph ph-sign-out"></i> Çıkış Yap</button>
+                </form>
+              </div>
+            </div>
+          <% else %>
+            <a href="/login" class="top-nav__user-btn">
+              <i class="ph ph-list" style="font-size:14px"></i>
+              <i class="ph-fill ph-user-circle" style="font-size:26px"></i>
+            </a>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Arama Pill (sadece anasayfada) %>
+      <% if controller_name == 'home' %>
+      <div class="top-nav__search-row">
+        <form action="/search" method="get" class="search-pill">
+          <div class="search-pill__segment search-pill__segment--main">
+            <span class="search-pill__label">Nerede</span>
+            <input type="text" name="q" class="search-pill__input" placeholder="Mekan veya şehir ara" id="header-search-input" autocomplete="off">
+          </div>
+          <div class="search-pill__divider"></div>
+          <div class="search-pill__segment search-pill__segment--category" id="category-pill-btn">
+            <span class="search-pill__label">Ne</span>
+            <span class="search-pill__placeholder" id="category-pill-label">Kategori seçin</span>
+            <input type="hidden" name="category" id="header-category-input">
+          </div>
+          <button type="submit" class="search-pill__btn"><i class="ph ph-magnifying-glass" style="font-size:16px"></i></button>
+        </form>
+
+        <%# Arama sonuçları dropdown %>
+        <div class="header-search-dropdown" id="header-search-dropdown"></div>
+
+        <%# Kategori dropdown %>
+        <div class="header-category-dropdown" id="header-category-dropdown">
+          <% Category.ordered.each do |cat| %>
+            <button type="button" class="header-category-dropdown__item" data-slug="<%= cat.slug %>" data-name="<%= cat.name %>">
+              <i class="ph ph-<%= cat.icon %>"></i> <%= cat.name %>
+            </button>
+          <% end %>
+          <button type="button" class="header-category-dropdown__item header-category-dropdown__item--clear" data-slug="" data-name="Kategori seçin">
+            <i class="ph ph-x"></i> Temizle
+          </button>
+        </div>
+      </div>
+      <% end %>
+    </nav>
+    <% end %>
+
+    <%# === MOBİL HEADER (Arama + Kategoriler — sadece anasayfa) === %>
+    <% if controller_name == 'home' %>
+      <%= yield :mobile_header %>
+    <% end %>
+
+    <%# === SAYFA İÇERİĞİ === %>
+    <% if flash[:notice] %>
+      <div class="flash flash--success" id="flash-msg"><i class="ph ph-check-circle"></i> <%= flash[:notice] %><button class="flash__close" onclick="this.parentElement.remove()"><i class="ph ph-x"></i></button></div>
+    <% end %>
+    <% if flash[:alert] %>
+      <div class="flash flash--error" id="flash-msg"><i class="ph ph-warning"></i> <%= flash[:alert] %><button class="flash__close" onclick="this.parentElement.remove()"><i class="ph ph-x"></i></button></div>
+    <% end %>
+    <%= yield %>
+
+    <%# === AUTH MODAL (Giriş yapmamışlar için) === %>
+    <% unless logged_in? %>
+      <div class="auth-modal-overlay" id="auth-modal" style="display:none" onclick="closeAuthModal()">
+        <div class="auth-modal" onclick="event.stopPropagation()">
+          <button class="auth-modal__close" onclick="closeAuthModal()"><i class="ph ph-x"></i></button>
+          <div class="auth-modal__icon">
+            <i class="ph ph-lock-simple" style="font-size:32px; color:var(--color-primary)"></i>
+          </div>
+          <h2 class="auth-modal__title">Giriş Gerekli</h2>
+          <p class="auth-modal__desc">Bu işlemi gerçekleştirmek için hesabınıza giriş yapmanız veya yeni bir hesap oluşturmanız gerekmektedir.</p>
+          <div class="auth-modal__features">
+            <div class="auth-modal__feature"><i class="ph ph-map-pin"></i> Mekan önerin</div>
+            <div class="auth-modal__feature"><i class="ph ph-heart"></i> Mekanları kaydedin</div>
+            <div class="auth-modal__feature"><i class="ph ph-book-open"></i> Külliyata katkıda bulunun</div>
+            <div class="auth-modal__feature"><i class="ph ph-user"></i> Profilinizi oluşturun</div>
+          </div>
+          <div class="auth-modal__actions">
+            <a href="/login" class="btn btn--primary btn--full">Giriş Yap</a>
+            <a href="/register" class="btn btn--secondary btn--full">Hesap Oluştur</a>
+          </div>
+          <p class="auth-modal__note">Ücretsiz. Reklam yok. Veri satışı yok.</p>
+        </div>
+      </div>
+
+      <script>
+        // Auth gerektiren linkleri yakala
+        function openAuthModal() {
+          document.getElementById('auth-modal').style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+        function closeAuthModal() {
+          document.getElementById('auth-modal').style.display = 'none';
+          document.body.style.overflow = '';
+        }
+
+        // data-auth-required attribute'u olan linkleri yakala
+        document.addEventListener('click', function(e) {
+          const link = e.target.closest('[data-auth-required]');
+          if (link) {
+            e.preventDefault();
+            openAuthModal();
+          }
+        });
+      </script>
+    <% end %>
+
+    <%# === MOBİL ALT NAVİGASYON (Auth sayfaları hariç) === %>
+    <% unless controller_name == 'auth' || controller_name == 'password_resets' %>
+    <nav class="bottom-nav" id="bottom-nav">
+      <a href="/" class="bottom-nav__item <%= 'bottom-nav__item--active' if controller_name == 'home' %>">
+        <span class="bottom-nav__icon"><i class="ph<%= controller_name == 'home' ? '-fill' : '' %> ph-compass" style="font-size:22px"></i></span>
+        <span class="bottom-nav__label">Keşfet</span>
+      </a>
+      <a href="/kulliyat" class="bottom-nav__item <%= 'bottom-nav__item--active' if controller_name == 'kulliyat' %>">
+        <span class="bottom-nav__icon"><i class="ph<%= controller_name == 'kulliyat' ? '-fill' : '' %> ph-books" style="font-size:22px"></i></span>
+        <span class="bottom-nav__label">Külliyat</span>
+      </a>
+      <a href="<%= logged_in? ? '/suggest' : '#' %>" class="bottom-nav__item <%= 'bottom-nav__item--active' if controller_name == 'suggest' %>" <%= 'data-auth-required' unless logged_in? %>>
+        <span class="bottom-nav__icon"><i class="ph<%= controller_name == 'suggest' ? '-fill' : '' %> ph-plus-circle" style="font-size:22px"></i></span>
+        <span class="bottom-nav__label">Öner</span>
+      </a>
+      <a href="<%= logged_in? ? '/saved' : '#' %>" class="bottom-nav__item <%= 'bottom-nav__item--active' if controller_name == 'saved' %>" <%= 'data-auth-required' unless logged_in? %>>
+        <span class="bottom-nav__icon"><i class="ph<%= controller_name == 'saved' ? '-fill' : '' %> ph-heart" style="font-size:22px"></i></span>
+        <span class="bottom-nav__label">Kayıtlı</span>
+      </a>
+      <a href="<%= logged_in? ? '/profile' : '#' %>" class="bottom-nav__item <%= 'bottom-nav__item--active' if controller_name == 'profile' %>" <%= 'data-auth-required' unless logged_in? %>>
+        <span class="bottom-nav__icon"><i class="ph<%= controller_name == 'profile' ? '-fill' : '' %> ph-user-circle" style="font-size:22px"></i></span>
+        <span class="bottom-nav__label">Profil</span>
+      </a>
+    </nav>
+    <% end %>
+
+    <%# Scroll-to-top butonu %>
+    <button class="scroll-top" id="scroll-top" aria-label="Yukarı"><i class="ph ph-arrow-up" style="font-size:18px"></i></button>
+
+    <%# === ZENGİN FOOTER (Auth ve Admin hariç tüm sayfalarda) === %>
+    <% unless controller_name == 'auth' || controller_name == 'password_resets' || controller_path.start_with?('admin') %>
+      <footer class="rich-footer">
+        <div class="rich-footer__container">
+          <div class="rich-footer__top">
+          <div class="rich-footer__brand">
+            <img src="/logos/inziva-mavi-logo.png" alt="İnziva" style="height:40px">
+            <p>Anlamlı mekanları keşfet,<br>derinlemesine öğren.</p>
+          </div>
+          <div class="rich-footer__col">
+            <h4>Keşfet</h4>
+            <a href="/?mode=map">Harita</a>
+            <a href="/categories/camiler">Camiler</a>
+            <a href="/categories/tarihi">Tarihi Yapılar</a>
+            <a href="/cities/istanbul">İstanbul</a>
+          </div>
+          <div class="rich-footer__col">
+            <h4>Külliyat</h4>
+            <a href="/kulliyat?type=books">Kitaplar</a>
+            <a href="/kulliyat?type=authors">Yazarlar</a>
+            <a href="/kulliyat?type=media">Belgeseller</a>
+          </div>
+          <div class="rich-footer__col">
+            <h4>Topluluk</h4>
+            <a href="/suggest">Mekan Öner</a>
+            <a href="/saved">Kütüphanem</a>
+            <a href="/profile">Profil</a>
+          </div>
+          <div class="rich-footer__col">
+            <h4>Kurumsal</h4>
+            <a href="/about">Hakkında</a>
+            <a href="/contact">İletişim</a>
+            <a href="/brand">Marka Kiti</a>
+          </div>
+        </div>
+        <div class="rich-footer__bottom">
+          <span>&copy; 2026 İnziva. Tüm hakları saklıdır.</span>
+          <nav class="rich-footer__legal">
+            <a href="/privacy">Gizlilik</a>
+            <a href="/terms">Kullanım Şartları</a>
+            <a href="/faq">SSS</a>
+          </nav>
+        </div>
+        </div>
+      </footer>
+    <% end %>
+
+    <%# Service Worker kaydı %>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/service-worker.js');
+      }
+
+      // Loading bar — link tıklamalarında
+      document.addEventListener('click', function(e) {
+        const link = e.target.closest('a[href]');
+        if (link && !link.getAttribute('href').startsWith('#') && !link.getAttribute('href').startsWith('mailto') && !link.getAttribute('target')) {
+          document.getElementById('page-loading-bar').classList.add('page-loading-bar--active');
+          if (navigator.vibrate) navigator.vibrate(10);
+        }
+      });
+
+      // Onboarding (ilk ziyarette)
+      if (!localStorage.getItem('inziva_onboarded') && window.innerWidth < 1024) {
+        const overlay = document.getElementById('onboarding-overlay');
+        if (overlay) {
+          overlay.style.display = 'flex';
+          let currentSlide = 0;
+          const slides = overlay.querySelectorAll('.onboarding-slide');
+          const dots = overlay.querySelectorAll('.onboarding-dot');
+          const nextBtn = document.getElementById('onboarding-next');
+          const skipBtn = document.getElementById('onboarding-skip');
+
+          function goToSlide(n) {
+            slides.forEach(s => s.classList.remove('onboarding-slide--active'));
+            dots.forEach(d => d.classList.remove('onboarding-dot--active'));
+            slides[n].classList.add('onboarding-slide--active');
+            dots[n].classList.add('onboarding-dot--active');
+            currentSlide = n;
+            nextBtn.textContent = n === 2 ? 'Başla' : 'Devam';
+          }
+
+          nextBtn.addEventListener('click', () => {
+            if (currentSlide < 2) { goToSlide(currentSlide + 1); }
+            else { closeOnboarding(); }
+          });
+
+          skipBtn.addEventListener('click', closeOnboarding);
+
+          // Swipe desteği
+          let touchStartX = 0;
+          overlay.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+          overlay.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50 && currentSlide < 2) goToSlide(currentSlide + 1);
+            if (diff < -50 && currentSlide > 0) goToSlide(currentSlide - 1);
+          });
+
+          function closeOnboarding() {
+            overlay.style.display = 'none';
+            localStorage.setItem('inziva_onboarded', 'true');
+          }
+        }
+      }
+
+      // Flash mesajları 5sn sonra otomatik kapat
+      const flashMsg = document.getElementById('flash-msg');
+      if (flashMsg) setTimeout(() => { flashMsg.style.opacity = '0'; setTimeout(() => flashMsg.remove(), 300); }, 5000);
+
+      // Scroll-to-top
+      const scrollBtn = document.getElementById('scroll-top');
+      if (scrollBtn) {
+        window.addEventListener('scroll', () => { scrollBtn.classList.toggle('scroll-top--visible', window.scrollY > 400); });
+        scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      }
+
+      // PWA Install Prompt (2. ziyaretten sonra göster, zaten yüklüyse gösterme)
+      let deferredPrompt;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Zaten PWA olarak yüklüyse veya daha önce reddettiyse gösterme
+        if (isStandalone || localStorage.getItem('inziva_pwa_installed') || localStorage.getItem('inziva_pwa_dismissed')) return;
+        const visits = parseInt(localStorage.getItem('inziva_visits') || '0');
+        if (visits >= 2) {
+          setTimeout(() => showPWABanner(), 2000);
+        }
+      });
+
+      // PWA olarak açıldıysa kaydet (bir daha banner gösterme)
+      if (isStandalone) {
+        localStorage.setItem('inziva_pwa_installed', 'true');
+      }
+
+      const visitCount = parseInt(localStorage.getItem('inziva_visits') || '0') + 1;
+      localStorage.setItem('inziva_visits', visitCount);
+
+      function showPWABanner() {
+        if (!deferredPrompt) return;
+        const banner = document.createElement('div');
+        banner.className = 'pwa-banner';
+        banner.innerHTML = '<div class="pwa-banner__content"><i class="ph ph-device-mobile" style="font-size:24px; color:var(--color-primary)"></i><div><strong>İnziva\'yı yükleyin</strong><p>Daha hızlı erişim, offline kullanım.</p></div></div><div class="pwa-banner__actions"><button class="pwa-banner__btn pwa-banner__btn--install" id="pwa-install">Yükle</button><button class="pwa-banner__btn pwa-banner__btn--dismiss" id="pwa-dismiss">Şimdi değil</button></div>';
+        document.body.appendChild(banner);
+        document.getElementById('pwa-install').addEventListener('click', () => {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choice) => {
+            if (choice.outcome === 'accepted') { localStorage.setItem('inziva_pwa_installed', 'true'); }
+            banner.remove();
+          });
+        });
+        document.getElementById('pwa-dismiss').addEventListener('click', () => { localStorage.setItem('inziva_pwa_dismissed', 'true'); banner.remove(); });
+      }
+
+      // === GLOBAL ONAY MODAL SİSTEMİ ===
+      function showConfirmModal(options) {
+        const { title, message, confirmText, cancelText, danger, onConfirm } = options;
+        const overlay = document.createElement('div');
+        overlay.className = 'confirm-modal-overlay';
+        overlay.innerHTML = `
+          <div class="confirm-modal">
+            <div class="confirm-modal__icon">
+              <i class="ph ph-${danger ? 'warning' : 'info'}" style="font-size:32px; color:${danger ? '#8B0000' : 'var(--color-primary)'}"></i>
+            </div>
+            <h3 class="confirm-modal__title">${title || 'Emin misiniz?'}</h3>
+            <p class="confirm-modal__message">${message || ''}</p>
+            <div class="confirm-modal__actions">
+              <button class="confirm-modal__btn confirm-modal__btn--cancel" onclick="this.closest('.confirm-modal-overlay').remove()">${cancelText || 'İptal'}</button>
+              <button class="confirm-modal__btn confirm-modal__btn--${danger ? 'danger' : 'primary'}" id="confirm-modal-ok">${confirmText || 'Onayla'}</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+        document.getElementById('confirm-modal-ok').addEventListener('click', () => { overlay.remove(); if (onConfirm) onConfirm(); });
+      }
+
+      // data-confirm attribute'u olan formları yakala
+      document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if (form.dataset.confirm) {
+          e.preventDefault();
+          showConfirmModal({
+            title: form.dataset.confirmTitle || 'Emin misiniz?',
+            message: form.dataset.confirm,
+            confirmText: form.dataset.confirmBtn || 'Evet, devam et',
+            cancelText: 'İptal',
+            danger: form.dataset.confirmDanger === 'true',
+            onConfirm: () => form.submit()
+          });
+        }
+      });
+
+      // Kullanıcı menüsü toggle
+      const userMenuBtn = document.getElementById('user-menu-btn');
+      const userMenu = document.getElementById('user-menu');
+      if (userMenuBtn && userMenu) {
+        userMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          userMenu.classList.toggle('user-menu--open');
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.user-menu-wrap')) {
+            userMenu.classList.remove('user-menu--open');
+          }
+        });
+      }
+
+      // Header arama — canlı sonuçlar
+      const headerSearchInput = document.getElementById('header-search-input');
+      const headerSearchDropdown = document.getElementById('header-search-dropdown');
+      let searchTimeout;
+
+      if (headerSearchInput && headerSearchDropdown) {
+        headerSearchInput.addEventListener('input', () => {
+          clearTimeout(searchTimeout);
+          const q = headerSearchInput.value.trim();
+          if (q.length < 2) { headerSearchDropdown.classList.remove('header-search-dropdown--open'); return; }
+
+          searchTimeout = setTimeout(() => {
+            fetch('/search.json?q=' + encodeURIComponent(q))
+              .then(r => r.json())
+              .then(results => {
+                if (results.length === 0) {
+                  headerSearchDropdown.innerHTML = '<div class="header-search-dropdown__hint"><i class="ph ph-magnifying-glass"></i> Sonuç bulunamadı</div>';
+                } else {
+                  headerSearchDropdown.innerHTML = results.map(r =>
+                    '<a href="' + r.url + '" class="header-search-dropdown__item"><div class="header-search-dropdown__icon"><i class="ph ph-' + r.icon + '"></i></div><div class="header-search-dropdown__text"><span class="header-search-dropdown__name">' + r.name + '</span><span class="header-search-dropdown__meta">' + (r.meta || '') + '</span></div></a>'
+                  ).join('');
+                }
+                headerSearchDropdown.classList.add('header-search-dropdown--open');
+              })
+              .catch(() => {
+                headerSearchDropdown.innerHTML = '<div class="header-search-dropdown__hint"><i class="ph ph-magnifying-glass"></i> "' + q + '" için Enter\'a basın</div>';
+                headerSearchDropdown.classList.add('header-search-dropdown--open');
+              });
+          }, 250);
+        });
+
+        headerSearchInput.addEventListener('blur', () => {
+          setTimeout(() => headerSearchDropdown.classList.remove('header-search-dropdown--open'), 200);
+        });
+
+        headerSearchInput.addEventListener('focus', () => {
+          if (headerSearchInput.value.trim().length >= 2) {
+            headerSearchDropdown.classList.add('header-search-dropdown--open');
+          }
+        });
+      }
+
+      // Kategori dropdown
+      const categoryPillBtn = document.getElementById('category-pill-btn');
+      const categoryDropdown = document.getElementById('header-category-dropdown');
+      const categoryLabel = document.getElementById('category-pill-label');
+      const categoryInput = document.getElementById('header-category-input');
+
+      if (categoryPillBtn && categoryDropdown) {
+        categoryPillBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          categoryDropdown.classList.toggle('header-category-dropdown--open');
+        });
+
+        categoryDropdown.querySelectorAll('.header-category-dropdown__item').forEach(item => {
+          item.addEventListener('click', () => {
+            categoryLabel.textContent = item.dataset.name;
+            if (categoryInput) categoryInput.value = item.dataset.slug;
+            categoryDropdown.classList.remove('header-category-dropdown--open');
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.search-pill__segment--category') && !e.target.closest('.header-category-dropdown')) {
+            categoryDropdown.classList.remove('header-category-dropdown--open');
+          }
+        });
+      }
+    </script>
+
+    <%# Google Analytics — Özel Event Tracking %>
+    <script>
+      // Kullanıcı tipi belirleme
+      gtag('set', 'user_properties', {
+        user_type: '<%= logged_in? ? (current_user.role == "admin" ? "admin" : "member") : "visitor" %>',
+        page_category: '<%= controller_name %>'
+      });
+
+      // Mekan kaydetme
+      document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if (form.action && form.action.includes('/saved/')) {
+          gtag('event', 'save_place', { event_category: 'engagement', event_label: document.title });
+        }
+      });
+
+      // Mekan önerisi gönderme
+      if (document.getElementById('suggest-form')) {
+        document.getElementById('suggest-form').addEventListener('submit', function() {
+          gtag('event', 'submit_suggestion', { event_category: 'contribution', event_label: document.getElementById('field-name')?.value });
+        });
+      }
+
+      // Katkı gönderme (kitap, medya, düzeltme)
+      document.addEventListener('click', function(e) {
+        const btn = e.target.closest('[onclick*="submitContribution"]');
+        if (btn) {
+          const type = btn.getAttribute('onclick').match(/'(\w+)'/)?.[1] || 'unknown';
+          gtag('event', 'submit_contribution', { event_category: 'contribution', contribution_type: type });
+        }
+      });
+
+      // Arama kullanımı
+      var searchInputs = document.querySelectorAll('input[name="q"]');
+      searchInputs.forEach(function(input) {
+        input.closest('form')?.addEventListener('submit', function() {
+          gtag('event', 'search', { search_term: input.value });
+        });
+      });
+
+      // Kategori filtresi
+      document.querySelectorAll('.category-chip, .category-item').forEach(function(el) {
+        el.addEventListener('click', function() {
+          gtag('event', 'filter_category', { event_category: 'navigation', event_label: el.textContent.trim() });
+        });
+      });
+
+      // Harita modu açma
+      var mapToggle = document.getElementById('mode-toggle');
+      if (mapToggle) {
+        mapToggle.addEventListener('click', function() {
+          gtag('event', 'toggle_map', { event_category: 'navigation' });
+        });
+      }
+
+      // Paylaşım
+      document.querySelectorAll('[id*="share"]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          gtag('event', 'share', { event_category: 'engagement', content_type: 'page', item_id: window.location.pathname });
+        });
+      });
+
+      // Scroll derinliği (25%, 50%, 75%, 100%)
+      var scrollMarks = { 25: false, 50: false, 75: false, 100: false };
+      window.addEventListener('scroll', function() {
+        var scrollPercent = Math.round((window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100);
+        [25, 50, 75, 100].forEach(function(mark) {
+          if (scrollPercent >= mark && !scrollMarks[mark]) {
+            scrollMarks[mark] = true;
+            gtag('event', 'scroll_depth', { event_category: 'engagement', event_label: mark + '%', value: mark });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

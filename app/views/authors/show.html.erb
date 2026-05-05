@@ -1,0 +1,95 @@
+<%# Yazar/Mimar Detay Sayfası — Wikipedia/Akademik tarz %>
+<% content_for :structured_data do %>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"<%= @author.name %>","description":"<%= j(@author.bio || '') %>","birthDate":"<%= @author.birth_year %>"}</script>
+<% end %>
+
+<main class="page-container">
+  <div class="page-content">
+    <%# Breadcrumb %>
+    <nav class="breadcrumb" style="margin-bottom:16px">
+      <a href="/">Keşfet</a>
+      <i class="ph ph-caret-right" style="font-size:10px"></i>
+      <a href="/kulliyat?type=authors">Yazarlar</a>
+      <i class="ph ph-caret-right" style="font-size:10px"></i>
+      <span><%= @author.name %></span>
+    </nav>
+
+    <%# Başlık Alanı (Wikipedia tarzı — avatar yok, metin odaklı) %>
+    <header class="author-page-header">
+      <div class="author-page-header__top">
+        <h1 class="author-page-header__name"><%= @author.name %></h1>
+        <div class="author-page-header__badges">
+          <% if @author.expertise.present? %><span class="author-badge"><i class="ph ph-briefcase"></i> <%= @author.expertise %></span><% end %>
+          <% if @author.era.present? %><span class="author-badge"><i class="ph ph-clock-counter-clockwise"></i> <%= @author.era %></span><% end %>
+        </div>
+      </div>
+      <% if @author.birth_year.present? %>
+        <p class="author-page-header__dates"><i class="ph ph-calendar"></i> <%= @author.birth_year %></p>
+      <% end %>
+      <p class="author-page-header__bio"><%= @author.bio %></p>
+      <% if @author.long_bio.present? %>
+        <div class="author-page-header__long-bio"><%= @author.long_bio %></div>
+      <% end %>
+    </header>
+
+    <%# İstatistik Kartları %>
+    <div class="author-stat-cards">
+      <div class="author-stat-card">
+        <i class="ph ph-map-pin" style="font-size:20px; color:var(--color-primary)"></i>
+        <span class="author-stat-card__num"><%= @places.count %></span>
+        <span class="author-stat-card__label">Eser</span>
+      </div>
+      <div class="author-stat-card">
+        <i class="ph ph-book-open" style="font-size:20px; color:var(--color-primary)"></i>
+        <span class="author-stat-card__num"><%= @books.count %></span>
+        <span class="author-stat-card__label">Kitap</span>
+      </div>
+    </div>
+
+    <%# Eserleri %>
+    <% if @places.any? %>
+      <section class="author-section">
+        <h2 class="author-section__title"><i class="ph ph-map-pin"></i> Eserleri</h2>
+        <div class="explore-grid">
+          <% @places.each do |place| %>
+            <a href="/places/<%= place.slug %>" class="explore-card">
+              <div class="explore-card__image">
+                <% if place.image_url.present? %>
+                  <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
+                <% else %>
+                  <div class="explore-card__image-placeholder"><i class="ph ph-<%= place.category.icon %>" style="font-size:36px; color:<%= place.category.color %>"></i></div>
+                <% end %>
+                <span class="explore-card__badge" style="background:<%= place.category.color %>"><%= place.category.name %></span>
+              </div>
+              <div class="explore-card__body">
+                <h3 class="explore-card__title"><%= place.name %></h3>
+                <p class="explore-card__meta"><i class="ph ph-map-pin" style="font-size:13px"></i> <%= place.district %><%= place.year.present? ? " · #{place.year}" : "" %></p>
+              </div>
+            </a>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <%# Hakkında Yazılan Kitaplar %>
+    <% if @books.any? %>
+      <section class="author-section">
+        <h2 class="author-section__title"><i class="ph ph-books"></i> Hakkında Yazılanlar</h2>
+        <div class="book-list">
+          <% @books.each do |book| %>
+            <div class="book-card">
+              <div class="book-card__icon"><i class="ph ph-book-open" style="font-size:24px"></i></div>
+              <div class="book-card__body">
+                <h4 class="book-card__title"><%= book.title %></h4>
+                <p class="book-card__meta"><%= book.publisher %> · <%= book.year %></p>
+                <% if book.summary.present? %>
+                  <p style="font-size:13px; color:var(--color-secondary); margin-top:4px; line-height:1.5"><%= book.summary.truncate(120) %></p>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+</main>

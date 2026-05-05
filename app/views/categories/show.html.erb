@@ -1,0 +1,31 @@
+<%# Kategori Sayfası — SEO %>
+<main class="page-container">
+  <div class="page-content">
+    <header class="page-header">
+      <nav class="breadcrumb">
+        <a href="/">Keşfet</a>
+        <i class="ph ph-caret-right" style="font-size:10px"></i>
+        <span><%= @category.name %></span>
+      </nav>
+      <h1 class="page-header__title"><%= @category.name %> — <%= @places.count %> Mekan</h1>
+    </header>
+
+    <div class="explore-grid">
+      <% @places.each do |place| %>
+        <a href="/places/<%= place.slug %>" class="explore-card">
+          <div class="explore-card__image">
+            <% if place.image_url.present? %>
+              <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
+            <% end %>
+            <span class="explore-card__badge" style="background:<%= place.category.color %>"><%= place.category.name %></span>
+          </div>
+          <div class="explore-card__body">
+            <h3 class="explore-card__title"><%= place.name %></h3>
+            <p class="explore-card__meta"><i class="ph ph-map-pin" style="font-size:13px"></i> <%= place.district %></p>
+            <p class="explore-card__desc"><%= place.description %></p>
+          </div>
+        </a>
+      <% end %>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,10 @@
+# ============================================================
+# Solid Queue — Recurring Jobs
+# ============================================================
+# Haftalık email digest her Pazartesi 09:00'da çalışır.
+# ============================================================
+production:
+  weekly_digest:
+    class: WeeklyDigestJob
+    schedule: every Monday at 9am
+    queue: default

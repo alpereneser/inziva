@@ -1,0 +1,26 @@
+<% content_for :admin_title, "Medya Yönetimi" %>
+
+<div style="margin-bottom:16px"><a href="/admin/media/new" class="admin-btn admin-btn--primary">+ Yeni Medya Ekle</a></div>
+
+<div class="admin-card" style="padding:0; overflow:hidden">
+  <table class="admin-table">
+    <thead><tr><th>Başlık</th><th>Kaynak</th><th>Süre</th><th>Tür</th><th>Mekan</th><th></th></tr></thead>
+    <tbody>
+      <% @media.each do |m| %>
+        <tr>
+          <td><strong><%= m.title %></strong></td>
+          <td><%= m.source %></td>
+          <td><%= m.duration %></td>
+          <td><%= m.media_type %></td>
+          <td><%= m.place&.name || '—' %></td>
+          <td>
+            <form action="/admin/media/<%= m.id %>" method="post" style="margin:0" data-confirm="Bu medya silinecek." data-confirm-title="Medya Sil" data-confirm-btn="Sil" data-confirm-danger="true">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %><input type="hidden" name="_method" value="delete">
+              <button class="admin-btn admin-btn--sm admin-btn--danger">Sil</button>
+            </form>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,63 @@
+<%# Kayıt Sayfası — Sol form, sağ tanıtım %>
+<main class="auth-layout">
+  <%# Sol: Form %>
+  <div class="auth-layout__form">
+    <div class="auth-form-wrap">
+      <a href="/" class="auth-logo"><img src="/logos/inziva-mavi-logo.png" alt="İnziva" style="height:40px"></a>
+      <h1 class="auth-title">Topluluğa katılın</h1>
+      <p class="auth-subtitle">Mekan önerin, külliyata katkıda bulunun, kendi kütüphanenizi oluşturun.</p>
+
+      <form class="form" action="/register" method="post">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <div class="form__group">
+          <label class="form__label">Ad Soyad</label>
+          <input type="text" name="name" class="form__input" placeholder="Adınız Soyadınız" required>
+        </div>
+        <div class="form__group">
+          <label class="form__label">Kullanıcı Adı</label>
+          <div class="form__input-prefix">
+            <span>@</span>
+            <input type="text" name="username" class="form__input form__input--no-border" placeholder="kullaniciadi" required>
+          </div>
+        </div>
+        <div class="form__group">
+          <label class="form__label">E-posta</label>
+          <input type="email" name="email" class="form__input" placeholder="ornek@email.com" required>
+        </div>
+        <div class="form__group">
+          <label class="form__label">Şifre</label>
+          <input type="password" name="password" class="form__input" placeholder="En az 8 karakter" required>
+        </div>
+        <div class="form__group">
+          <label class="form__checkbox form__checkbox--legal">
+            <input type="checkbox" name="terms_accepted" value="1" required>
+            <span><a href="/terms" target="_blank">Kullanım Şartları</a>'nı ve <a href="/privacy" target="_blank">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.</span>
+          </label>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary btn--full btn--lg">Hesap Oluştur</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        <span>Zaten hesabınız var mı?</span>
+        <a href="/login">Giriş yap</a>
+      </div>
+    </div>
+  </div>
+
+  <%# Sağ: Tanıtım %>
+  <div class="auth-layout__hero">
+    <div class="auth-hero-content">
+      <i class="ph ph-users-three" style="font-size:48px; opacity:0.9"></i>
+      <h2>Bilgi topluluğunun parçası olun</h2>
+      <p>Mekanları keşfedin, kendi kütüphanenizi oluşturun, bildiğiniz yerleri önerin ve külliyatın büyümesine katkıda bulunun.</p>
+      <div class="auth-hero-features">
+        <div class="auth-hero-feature"><i class="ph ph-map-pin"></i> Mekan önerin</div>
+        <div class="auth-hero-feature"><i class="ph ph-heart"></i> Kütüphanenizi oluşturun</div>
+        <div class="auth-hero-feature"><i class="ph ph-path"></i> Gezi rotaları kaydedin</div>
+        <div class="auth-hero-feature"><i class="ph ph-user"></i> Profilinizi paylaşın</div>
+      </div>
+    </div>
+  </div>
+</main>

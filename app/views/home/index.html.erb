@@ -1,0 +1,305 @@
+<%# ============================================================
+    Ana Sayfa — Keşfet (DB'den veri)
+    ============================================================ %>
+
+<%# === MOBİL HEADER === %>
+<header class="header-panel">
+  <div class="mobile-search">
+    <form action="/search" method="get" class="mobile-search__bar">
+      <i class="ph ph-magnifying-glass" style="font-size:18px; color: var(--color-secondary)"></i>
+      <input type="text" name="q" class="mobile-search__input" placeholder="Mekan, kitap veya yazar ara..." autocomplete="off">
+    </form>
+  </div>
+  <div class="category-bar">
+    <div class="category-bar__scroll">
+      <a href="/" class="category-item <%= 'category-item--active' unless params[:category].present? %>">
+        <span class="category-item__icon"><i class="ph ph-squares-four"></i></span>
+        <span class="category-item__label">Tümü</span>
+      </a>
+      <% @categories.each do |cat| %>
+        <a href="/?category=<%= cat.slug %>" class="category-item <%= 'category-item--active' if params[:category] == cat.slug %>">
+          <span class="category-item__icon"><i class="ph ph-<%= cat.icon %>"></i></span>
+          <span class="category-item__label"><%= cat.name %></span>
+        </a>
+      <% end %>
+    </div>
+  </div>
+</header>
+
+<%# === MOD GEÇİŞ BUTONU (Mobil) === %>
+<button class="mode-toggle" id="mode-toggle">
+  <i class="ph ph-map-trifold" id="mode-toggle-icon" style="font-size:18px"></i>
+  <span id="mode-toggle-label">Harita</span>
+</button>
+
+<%# === KEŞFET MODU === %>
+<main class="explore-view" id="explore-view">
+  <div class="explore-container">
+
+    <%# === ÖNE ÇIKAN MEKAN === %>
+    <% if @featured %>
+      <a href="/places/<%= @featured.slug %>" class="featured-card">
+        <div class="featured-card__image">
+          <% if @featured.hero_image.attached? %>
+            <img src="<%= url_for(@featured.hero_image) %>" alt="<%= @featured.name %>" loading="lazy">
+          <% elsif @featured.image_url.present? %>
+            <img src="<%= @featured.image_url %>" alt="<%= @featured.name %>">
+          <% end %>
+          <div class="featured-card__overlay">
+            <span class="featured-card__badge"><i class="ph ph-star"></i> Haftanın Mekanı</span>
+          </div>
+        </div>
+        <div class="featured-card__body">
+          <span class="featured-card__category"><i class="ph ph-<%= @featured.category.icon %>"></i> <%= @featured.category.name %> · <%= @featured.district %></span>
+          <h2 class="featured-card__title"><%= @featured.name %></h2>
+          <p class="featured-card__desc"><%= @featured.description %></p>
+          <div class="featured-card__meta">
+            <span class="featured-card__stat"><i class="ph ph-book-open"></i> <%= @featured.books_count %> kitap</span>
+            <span class="featured-card__stat"><i class="ph ph-film-strip"></i> <%= @featured.media_count %> medya</span>
+            <span class="featured-card__link">Keşfet <i class="ph ph-arrow-right"></i></span>
+          </div>
+        </div>
+      </a>
+    <% end %>
+
+    <%# === FİLTRE BAR (Web) === %>
+    <div class="explore-filter-bar" id="explore-filter-bar">
+      <div class="explore-filter-bar__categories">
+        <a href="/" class="category-chip <%= 'category-chip--active' unless params[:category].present? %>"><i class="ph ph-squares-four"></i> Tümü</a>
+        <% @categories.each do |cat| %>
+          <a href="/?category=<%= cat.slug %>" class="category-chip <%= 'category-chip--active' if params[:category] == cat.slug %>"><i class="ph ph-<%= cat.icon %>"></i> <%= cat.name %></a>
+        <% end %>
+      </div>
+    </div>
+
+    <%# Mekan Grid %>
+    <div class="explore-grid">
+      <% @places.each do |place| %>
+        <a href="/places/<%= place.slug %>" class="explore-card">
+          <div class="explore-card__image">
+            <% if place.hero_image.attached? %>
+              <img src="<%= url_for(place.hero_image) %>" alt="<%= place.name %>" loading="lazy">
+            <% elsif place.image_url.present? %>
+              <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
+            <% else %>
+              <div class="explore-card__image-placeholder"><i class="ph ph-<%= place.category.icon %>" style="font-size:36px; color:<%= place.category.color %>"></i></div>
+            <% end %>
+            <span class="explore-card__badge" style="background:<%= place.category.color %>"><%= place.category.name %></span>
+          </div>
+          <div class="explore-card__body">
+            <h3 class="explore-card__title"><%= place.name %></h3>
+            <p class="explore-card__meta"><i class="ph ph-map-pin" style="font-size:13px"></i> <%= place.district %><%= place.year.present? ? " · #{place.year}" : "" %><% if place.era_period.present? %> <span class="place-era-badge"><%= place.era_period %></span><% end %></p>
+            <p class="explore-card__desc"><%= place.description %></p>
+            <div class="explore-card__footer">
+              <span class="explore-card__stat"><i class="ph ph-book-open"></i> <%= place.books_count %> kitap</span>
+              <span class="explore-card__stat"><i class="ph ph-film-strip"></i> <%= place.media_count %> medya</span>
+              <span class="explore-card__arrow"><i class="ph ph-arrow-right"></i></span>
+            </div>
+          </div>
+        </a>
+      <% end %>
+
+      <%# Infinite scroll — Turbo Frame grid içinde %>
+      <% if @has_more %>
+        <turbo-frame id="places-page-<%= @page + 1 %>" src="/?page=<%= @page + 1 %><%= "&category=#{params[:category]}" if params[:category] %>" loading="lazy" style="grid-column: 1 / -1; display: contents;">
+          <div style="text-align:center; padding:32px 0; grid-column: 1 / -1;">
+            <div style="width:24px; height:24px; border:3px solid #E5E7EB; border-top-color:var(--color-primary); border-radius:50%; animation:spin 0.6s linear infinite; margin:0 auto"></div>
+          </div>
+        </turbo-frame>
+      <% end %>
+    </div>
+
+    <%# === BUGÜN TARİHTE === %>
+    <section class="today-section">
+      <div class="today-section__header">
+        <h2 class="today-section__title"><i class="ph ph-calendar"></i> Bugün Tarihte</h2>
+        <div class="today-section__dates">
+          <span class="today-section__date"><%= TodayInHistoryService.miladi_date %></span>
+          <span class="today-section__date today-section__date--hijri"><%= TodayInHistoryService.hijri_date %></span>
+        </div>
+      </div>
+      <div class="today-section__content">
+        <ul class="today-list">
+          <% TodayInHistoryService.today_events.each do |event| %>
+            <li><strong><%= event[:year] %></strong> — <%= event[:text] %></li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+
+    <%# === HERO (Giriş yapmamışlar için — footer'dan önce) === %>
+    <% unless logged_in? %>
+      <section class="hero-section">
+        <div class="hero-content">
+          <h2 class="hero-title">Mekanların külliyatını<br>keşfedin.</h2>
+          <p class="hero-desc">Tarihi yapılar, camiler, kütüphaneler — her mekanın ardındaki hikayeyi, kitapları ve belgeselleri tek bir platformda bulun.</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="hero-stat__num"><%= Place.approved.count %></span><span class="hero-stat__label">Mekan</span></div>
+            <div class="hero-stat"><span class="hero-stat__num"><%= Book.count %></span><span class="hero-stat__label">Kitap</span></div>
+            <div class="hero-stat"><span class="hero-stat__num"><%= Medium.count %></span><span class="hero-stat__label">Belgesel</span></div>
+            <div class="hero-stat"><span class="hero-stat__num"><%= Author.count %></span><span class="hero-stat__label">Yazar</span></div>
+          </div>
+          <a href="/register" class="btn btn--primary btn--lg">Topluluğa Katıl</a>
+        </div>
+        <div class="hero-features">
+          <div class="hero-feature">
+            <i class="ph ph-compass" style="font-size:24px; color:var(--color-primary)"></i>
+            <h3>Keşfet</h3>
+            <p>Harita ve liste üzerinden anlamlı mekanları keşfedin.</p>
+          </div>
+          <div class="hero-feature">
+            <i class="ph ph-book-open" style="font-size:24px; color:var(--color-primary)"></i>
+            <h3>Öğren</h3>
+            <p>Her mekanın tarihçesini, kitaplarını ve belgesellerini inceleyin.</p>
+          </div>
+          <div class="hero-feature">
+            <i class="ph ph-plus-circle" style="font-size:24px; color:var(--color-primary)"></i>
+            <h3>Katkıda Bulun</h3>
+            <p>Bildiğiniz mekanları önerin, külliyatın büyümesine yardımcı olun.</p>
+          </div>
+        </div>
+      </section>
+    <% end %>
+
+    <%# Footer layout'tan geliyor %>
+  </div>
+</main>
+
+<%# === HARİTA MODU === %>
+<div class="map-view" id="map-view" style="display:none;">
+  <div class="map-era-filters" id="map-era-filters">
+    <button class="map-era-btn map-era-btn--active" data-era="all">Tümü</button>
+    <button class="map-era-btn" data-era="Osmanlı">Osmanlı</button>
+    <button class="map-era-btn" data-era="Bizans">Bizans</button>
+    <button class="map-era-btn" data-era="Modern">Modern</button>
+  </div>
+  <div id="map" class="map-container"></div>
+  <button class="locate-btn" id="locate-btn"><i class="ph ph-crosshair" style="font-size:20px"></i></button>
+</div>
+<aside class="side-panel" id="side-panel">
+  <div class="side-panel__header"><h3 class="side-panel__title">Mekanlar</h3><span class="side-panel__count"><%= @places.count %></span></div>
+  <div class="side-panel__list">
+    <% @places.each do |place| %>
+      <a href="/places/<%= place.slug %>" class="side-panel__card">
+        <div class="side-panel__card-icon" style="color:<%= place.category.color %>"><i class="ph ph-<%= place.category.icon %>" style="font-size:20px"></i></div>
+        <div class="side-panel__card-body"><h4 class="side-panel__card-title"><%= place.name %></h4><p class="side-panel__card-meta"><%= place.category.name %></p></div>
+      </a>
+    <% end %>
+  </div>
+</aside>
+
+<script>
+const exploreView = document.getElementById('explore-view');
+const mapView = document.getElementById('map-view');
+const modeToggle = document.getElementById('mode-toggle');
+let currentMode = 'explore', map = null, mapInitialized = false;
+
+function switchMode(mode) {
+  currentMode = mode;
+  const sp = document.getElementById('side-panel');
+  const footer = document.querySelector('.rich-footer');
+  const scrollTop = document.getElementById('scroll-top');
+  if (mode === 'explore') {
+    exploreView.style.display = 'block'; mapView.style.display = 'none';
+    document.getElementById('mode-toggle-icon').className = 'ph ph-map-trifold';
+    document.getElementById('mode-toggle-label').textContent = 'Harita';
+    if (sp) sp.classList.remove('side-panel--visible');
+    if (footer) footer.style.display = '';
+    if (scrollTop) scrollTop.style.display = '';
+  } else {
+    exploreView.style.display = 'none'; mapView.style.display = 'block';
+    document.getElementById('mode-toggle-icon').className = 'ph ph-list-bullets';
+    document.getElementById('mode-toggle-label').textContent = 'Liste';
+    if (sp) sp.classList.add('side-panel--visible');
+    if (footer) footer.style.display = 'none';
+    if (scrollTop) scrollTop.style.display = 'none';
+    initMap(); if (mapInitialized) setTimeout(() => map.resize(), 300);
+  }
+}
+if (modeToggle) modeToggle.addEventListener('click', () => switchMode(currentMode === 'explore' ? 'map' : 'explore'));
+const navMapLink = document.getElementById('nav-map-link');
+if (navMapLink) navMapLink.addEventListener('click', (e) => { e.preventDefault(); switchMode('map'); });
+
+const places = [<% @places.each do |p| %>{ lat:<%= p.latitude %>,lng:<%= p.longitude %>,slug:"<%= p.slug %>",name:"<%= j(p.name) %>",icon:"<%= p.category.icon %>",color:"<%= p.category.color %>",era:"<%= p.era_period %>",category:"<%= p.category.name %>",district:"<%= j(p.district) %>" },<% end %>];
+let mapMarkers = [];
+
+function initMap() {
+  if (mapInitialized) return; mapInitialized = true;
+  map = new maplibregl.Map({ container:'map', style:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', center:[28.974,41.012], zoom:13, attributionControl:false });
+  if (window.innerWidth >= 1024) map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
+  map.on('load', () => renderMapMarkers(places));
+
+  // Haritaya tıklayınca popup kapat
+  map.on('click', (e) => {
+    if (!e.originalEvent.target.closest('.map-marker')) closeMapPopup();
+  });
+
+  // Dönem filtresi
+  document.getElementById('map-era-filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('.map-era-btn');
+    if (!btn) return;
+    document.querySelectorAll('.map-era-btn').forEach(b => b.classList.remove('map-era-btn--active'));
+    btn.classList.add('map-era-btn--active');
+    const era = btn.dataset.era;
+    const filtered = era === 'all' ? places : places.filter(p => p.era && p.era.toLowerCase().includes(era.toLowerCase()));
+    renderMapMarkers(filtered);
+  });
+}
+
+function renderMapMarkers(data) {
+  mapMarkers.forEach(m => m.remove());
+  mapMarkers = [];
+  data.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'map-marker';
+    el.style.backgroundColor = p.color;
+    el.innerHTML = '<i class="ph-fill ph-' + p.icon + '"></i>';
+    el.onclick = (e) => { e.stopPropagation(); showMapPopup(p); map.flyTo({center:[p.lng,p.lat], zoom:15, duration:600}); };
+    const marker = new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(map);
+    mapMarkers.push(marker);
+  });
+}
+
+// Harita popup kartı
+function showMapPopup(place) {
+  closeMapPopup();
+  const popup = document.createElement('div');
+  popup.id = 'map-popup';
+  popup.className = 'map-popup';
+  popup.innerHTML = `
+    <div class="map-popup__header">
+      <span class="map-popup__category"><i class="ph ph-${place.icon}"></i> ${place.category}</span>
+      <button class="map-popup__close" onclick="closeMapPopup()"><i class="ph ph-x"></i></button>
+    </div>
+    <h3 class="map-popup__title">${place.name}</h3>
+    <p class="map-popup__meta">${place.district}</p>
+    <a href="/places/${place.slug}" class="map-popup__btn">Detayı Gör <i class="ph ph-arrow-right"></i></a>
+  `;
+  document.querySelector('.map-view').appendChild(popup);
+}
+
+function closeMapPopup() {
+  const existing = document.getElementById('map-popup');
+  if (existing) existing.remove();
+}
+
+// Yan panelden tıklama — haritada pin'e git + popup aç
+document.querySelectorAll('.side-panel__card').forEach(card => {
+  card.addEventListener('click', (e) => {
+    e.preventDefault();
+    const slug = card.getAttribute('href')?.split('/places/')[1];
+    const place = places.find(p => p.slug === slug);
+    if (place && map) {
+      map.flyTo({center:[place.lng, place.lat], zoom:16, duration:800});
+      showMapPopup(place);
+    }
+  });
+});
+const lb = document.getElementById('locate-btn');
+if (lb) lb.addEventListener('click', () => { if ('geolocation' in navigator) navigator.geolocation.getCurrentPosition(pos => map.flyTo({center:[pos.coords.longitude,pos.coords.latitude],zoom:15})); });
+
+// URL'de mode=map varsa direkt harita modunu aç
+if (new URLSearchParams(window.location.search).get('mode') === 'map') {
+  switchMode('map');
+}
+</script>

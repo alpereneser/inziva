@@ -1,0 +1,146 @@
+<%# Profil Düzenleme Sayfası %>
+<main class="page-container">
+  <div class="page-content page-content--narrow" style="max-width:600px">
+    <%# Mobil üst bar %>
+    <div class="mp-subpage-header">
+      <a href="/profile" class="mp-subpage-header__back"><i class="ph ph-arrow-left"></i></a>
+      <h2 class="mp-subpage-header__title">Profili Düzenle</h2>
+      <div class="mp-subpage-header__spacer"></div>
+    </div>
+
+    <header class="page-header mp-subpage-header--desktop-only">
+      <h1 class="page-header__title">Profili Düzenle</h1>
+      <p class="page-header__desc">Bilgilerinizi güncelleyin. Tüm alanlar opsiyoneldir.</p>
+    </header>
+
+    <% if flash[:alert] %>
+      <div class="alert" style="background:#FEF2F2; color:#8B0000; border:1px solid #FECACA; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:14px;">
+        <i class="ph ph-warning"></i> <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <form action="/profile" method="post" class="form" enctype="multipart/form-data">
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      <input type="hidden" name="_method" value="patch">
+
+      <%# Temel Bilgiler %>
+      <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Temel Bilgiler</legend>
+
+        <div class="form__group">
+          <label class="form__label">Profil Fotoğrafı</label>
+          <div class="avatar-upload">
+            <div class="avatar-upload__preview" id="avatar-preview">
+              <% if @user.avatar.attached? %>
+                <img src="<%= url_for(@user.avatar) %>" alt="Avatar">
+              <% elsif @user.avatar_url.present? %>
+                <img src="<%= @user.avatar_url %>" alt="Avatar">
+              <% else %>
+                <i class="ph-fill ph-user-circle" style="font-size:64px; color:var(--color-secondary)"></i>
+              <% end %>
+            </div>
+            <div class="avatar-upload__input">
+              <label class="avatar-upload__btn">
+                <i class="ph ph-upload-simple"></i> Fotoğraf Yükle
+                <input type="file" name="avatar" accept="image/*" style="display:none" onchange="previewAvatar(this)">
+              </label>
+              <p class="form__hint-neutral">JPG, PNG. Max 2MB.</p>
+              <p class="form__hint-neutral" style="margin-top:4px">veya URL yapıştırın:</p>
+              <input type="url" name="avatar_url" class="form__input" value="<%= @user.avatar_url %>" placeholder="https://..." style="margin-top:4px">
+            </div>
+          </div>
+        </div>
+
+        <div class="form__group">
+          <label class="form__label">Ad Soyad</label>
+          <input type="text" name="name" class="form__input" value="<%= @user.name %>" placeholder="Adınız Soyadınız">
+        </div>
+
+        <div class="form__group">
+          <label class="form__label">Biyografi</label>
+          <textarea name="bio" class="form__textarea" rows="3" placeholder="Kendinizi kısaca tanıtın... (max 200 karakter)" maxlength="200"><%= @user.bio %></textarea>
+        </div>
+
+        <div class="form__group">
+          <label class="form__label">Şehir</label>
+          <input type="text" name="city" class="form__input" value="<%= @user.city %>" placeholder="Örn: İstanbul">
+        </div>
+      </fieldset>
+
+      <%# Profesyonel Bilgiler %>
+      <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Profesyonel Bilgiler</legend>
+
+        <div class="form__row-2">
+          <div class="form__group">
+            <label class="form__label">Ünvan</label>
+            <input type="text" name="title" class="form__input" value="<%= @user.title %>" placeholder="Örn: Prof. Dr., Araştırmacı">
+          </div>
+          <div class="form__group">
+            <label class="form__label">Meslek</label>
+            <input type="text" name="occupation" class="form__input" value="<%= @user.occupation %>" placeholder="Örn: Mimar, Tarihçi">
+          </div>
+        </div>
+
+        <div class="form__group">
+          <label class="form__label">Kurum / Üniversite</label>
+          <input type="text" name="institution" class="form__input" value="<%= @user.institution %>" placeholder="Örn: İstanbul Üniversitesi">
+        </div>
+
+        <div class="form__group">
+          <label class="form__label">Web Sitesi</label>
+          <input type="url" name="website" class="form__input" value="<%= @user.website %>" placeholder="https://...">
+        </div>
+      </fieldset>
+
+      <%# İlgi Alanları %>
+      <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">İlgi Alanları</legend>
+        <p class="form-fieldset__desc">Virgülle ayırarak ilgi alanlarınızı yazın. Bu bilgi, önerilerinizin kalitesini gösterir.</p>
+
+        <div class="form__group">
+          <label class="form__label">İlgi Alanları</label>
+          <input type="text" name="interests" class="form__input" value="<%= @user.interests %>" placeholder="Örn: Osmanlı Mimarisi, Şehir Tarihi, İslam Sanatı">
+        </div>
+
+        <div class="interest-suggestions">
+          <span class="interest-suggestion" onclick="addInterest(this)">Osmanlı Mimarisi</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">Şehir Tarihi</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">İslam Sanatı</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">Tabiat</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">Edebiyat</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">Mimari</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">Kütüphanecilik</span>
+          <span class="interest-suggestion" onclick="addInterest(this)">Arkeoloji</span>
+        </div>
+      </fieldset>
+
+      <div class="form__actions" style="margin-top:24px">
+        <button type="submit" class="btn btn--primary btn--full btn--lg">Kaydet</button>
+      </div>
+      <div style="text-align:center; margin-top:12px">
+        <a href="/profile" style="font-size:13px; color:var(--color-secondary)">İptal</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+function addInterest(el) {
+  const input = document.querySelector('input[name="interests"]');
+  const current = input.value.trim();
+  const tag = el.textContent;
+  if (current.includes(tag)) return;
+  input.value = current ? current + ', ' + tag : tag;
+}
+
+function previewAvatar(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('avatar-preview').innerHTML = '<img src="' + e.target.result + '" alt="Avatar">';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>

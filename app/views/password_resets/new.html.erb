@@ -1,0 +1,19 @@
+<main class="page-container">
+  <div class="auth-page">
+    <div class="auth-card" style="max-width:400px">
+      <h1 class="auth-card__title">Şifremi Unuttum</h1>
+      <p class="auth-card__desc">E-posta adresinizi girin, şifre sıfırlama linki göndereceğiz.</p>
+      <form action="/forgot-password" method="post" class="form">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <div class="form__group">
+          <label class="form__label">E-posta</label>
+          <input type="email" name="email" class="form__input" placeholder="ornek@email.com" required>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary btn--full">Sıfırlama Linki Gönder</button>
+        </div>
+      </form>
+      <div class="auth-card__footer"><a href="/login" class="auth-card__link">Giriş sayfasına dön</a></div>
+    </div>
+  </div>
+</main>

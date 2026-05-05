@@ -1,0 +1,35 @@
+<% content_for :admin_title, "Yazar Yönetimi" %>
+
+<div class="admin-card">
+  <h3 style="font-size:15px; font-weight:600; margin-bottom:12px">Yeni Yazar Ekle</h3>
+  <form action="/admin/authors" method="post" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <div><label style="font-size:11px; font-weight:600; display:block; margin-bottom:3px">Ad *</label><input type="text" name="author[name]" required style="padding:6px 10px; border:1px solid #E5E7EB; border-radius:6px; font-size:13px"></div>
+    <div><label style="font-size:11px; font-weight:600; display:block; margin-bottom:3px">Slug</label><input type="text" name="author[slug]" style="padding:6px 10px; border:1px solid #E5E7EB; border-radius:6px; font-size:13px"></div>
+    <div><label style="font-size:11px; font-weight:600; display:block; margin-bottom:3px">Doğum</label><input type="text" name="author[birth_year]" placeholder="1489-1588" style="padding:6px 10px; border:1px solid #E5E7EB; border-radius:6px; font-size:13px"></div>
+    <div><label style="font-size:11px; font-weight:600; display:block; margin-bottom:3px">Uzmanlık</label><input type="text" name="author[expertise]" style="padding:6px 10px; border:1px solid #E5E7EB; border-radius:6px; font-size:13px"></div>
+    <button class="admin-btn admin-btn--primary admin-btn--sm">Ekle</button>
+  </form>
+</div>
+
+<div class="admin-card" style="padding:0; overflow:hidden; margin-top:16px">
+  <table class="admin-table">
+    <thead><tr><th>İsim</th><th>Doğum</th><th>Uzmanlık</th><th>Kitap Sayısı</th><th></th></tr></thead>
+    <tbody>
+      <% @authors.each do |author| %>
+        <tr>
+          <td><strong><%= author.name %></strong></td>
+          <td><%= author.birth_year %></td>
+          <td><%= author.expertise %></td>
+          <td><%= author.books.count %></td>
+          <td>
+            <form action="/admin/authors/<%= author.id %>" method="post" style="margin:0" data-confirm="Bu yazar silinecek." data-confirm-title="Yazar Sil" data-confirm-btn="Sil" data-confirm-danger="true">
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %><input type="hidden" name="_method" value="delete">
+              <button class="admin-btn admin-btn--sm admin-btn--danger">Sil</button>
+            </form>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

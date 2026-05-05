@@ -1,0 +1,36 @@
+<% content_for :admin_title, "Mekan Yönetimi" %>
+
+<div style="display:flex; gap:8px; margin-bottom:16px">
+  <a href="/admin/places" class="admin-btn <%= 'admin-btn--primary' unless params[:status].present? %>">Tümü (<%= Place.count %>)</a>
+  <a href="/admin/places?status=0" class="admin-btn <%= 'admin-btn--primary' if params[:status] == '0' %>">Bekleyen (<%= Place.where(status:0).count %>)</a>
+  <a href="/admin/places?status=1" class="admin-btn <%= 'admin-btn--primary' if params[:status] == '1' %>">Onaylı (<%= Place.where(status:1).count %>)</a>
+</div>
+
+<div class="admin-card" style="padding:0; overflow:hidden">
+  <table class="admin-table">
+    <thead><tr><th>Mekan</th><th>Kategori</th><th>Şehir</th><th>Durum</th><th>Öneren</th><th></th></tr></thead>
+    <tbody>
+      <% @places.each do |place| %>
+        <tr>
+          <td><strong><%= place.name %></strong></td>
+          <td><%= place.category.name %></td>
+          <td><%= place.district %></td>
+          <td>
+            <% if place.status == 0 %><span class="admin-badge admin-badge--pending">Bekliyor</span>
+            <% elsif place.status == 1 %><span class="admin-badge admin-badge--approved">Onaylı</span>
+            <% elsif place.status == 2 %><span class="admin-badge admin-badge--rejected">Reddedildi</span>
+            <% end %>
+          </td>
+          <td><%= place.submitted_by&.username || '—' %></td>
+          <td style="display:flex; gap:4px">
+            <% if place.status == 0 %>
+              <form action="/admin/places/<%= place.id %>/approve" method="post" style="margin:0"><%= hidden_field_tag :authenticity_token, form_authenticity_token %><input type="hidden" name="_method" value="patch"><button class="admin-btn admin-btn--sm admin-btn--primary">Onayla</button></form>
+              <form action="/admin/places/<%= place.id %>/reject" method="post" style="margin:0"><%= hidden_field_tag :authenticity_token, form_authenticity_token %><input type="hidden" name="_method" value="patch"><button class="admin-btn admin-btn--sm admin-btn--danger">Reddet</button></form>
+            <% end %>
+            <a href="/admin/places/<%= place.id %>/edit" class="admin-btn admin-btn--sm">Düzenle</a>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,110 @@
+<%# Arama Sonuçları — DB'den %>
+<main class="page-container">
+  <div class="page-content">
+    <header class="search-page-header">
+      <form action="/search" method="get" class="search-page-form">
+        <i class="ph ph-magnifying-glass"></i>
+        <input type="text" name="q" value="<%= @query %>" class="search-page-input" placeholder="Mekan, kitap veya yazar ara..." autofocus>
+      </form>
+      <% if @query.present? %>
+        <p class="search-page-info">"<strong><%= @query %></strong>" için sonuçlar</p>
+      <% end %>
+    </header>
+
+    <% if @query.blank? %>
+      <div class="search-empty">
+        <i class="ph ph-magnifying-glass" style="font-size:48px; color: var(--color-border)"></i>
+        <p>Aramak istediğiniz kelimeyi yazın.</p>
+      </div>
+    <% else %>
+      <% if @places.any? %>
+        <section class="search-section">
+          <h2 class="search-section__title"><i class="ph ph-map-pin"></i> Mekanlar (<%= @places.count %>)</h2>
+          <div class="search-results-grid">
+            <% @places.each do |place| %>
+              <a href="/places/<%= place.slug %>" class="search-result-card">
+                <div class="search-result-card__icon" style="background:<%= place.category.color %>">
+                  <i class="ph ph-<%= place.category.icon %>" style="color:white; font-size:16px"></i>
+                </div>
+                <div class="search-result-card__body">
+                  <h3><%= place.name %></h3>
+                  <p><%= place.category.name %> · <%= place.district %></p>
+                </div>
+              </a>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if @books.any? %>
+        <section class="search-section">
+          <h2 class="search-section__title"><i class="ph ph-book-open"></i> Kitaplar (<%= @books.count %>)</h2>
+          <div class="search-results-grid">
+            <% @books.each do |book| %>
+              <div class="search-result-card">
+                <div class="search-result-card__icon" style="background:#1B3A5C">
+                  <i class="ph ph-book-open" style="color:white; font-size:16px"></i>
+                </div>
+                <div class="search-result-card__body">
+                  <h3><%= book.title %></h3>
+                  <p><%= book.author.name %> · <%= book.year %></p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if @authors.any? %>
+        <section class="search-section">
+          <h2 class="search-section__title"><i class="ph ph-user"></i> Yazarlar (<%= @authors.count %>)</h2>
+          <div class="search-results-grid">
+            <% @authors.each do |author| %>
+              <div class="search-result-card">
+                <div class="search-result-card__icon" style="background:#8B4513">
+                  <i class="ph ph-user" style="color:white; font-size:16px"></i>
+                </div>
+                <div class="search-result-card__body">
+                  <h3><%= author.name %></h3>
+                  <p><%= author.expertise %> · <%= author.birth_year %></p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if @users.any? %>
+        <section class="search-section">
+          <h2 class="search-section__title"><i class="ph ph-users"></i> Kullanıcılar (<%= @users.count %>)</h2>
+          <div class="search-results-grid">
+            <% @users.each do |user| %>
+              <a href="/u/<%= user.username %>" class="search-result-card search-result-card--user">
+                <div class="search-result-card__avatar">
+                  <% if user.avatar.attached? %>
+                    <img src="<%= url_for(user.avatar) %>" alt="<%= user.name %>">
+                  <% elsif user.avatar_url.present? %>
+                    <img src="<%= user.avatar_url %>" alt="<%= user.name %>">
+                  <% else %>
+                    <i class="ph-fill ph-user-circle" style="font-size:36px; color:var(--color-primary)"></i>
+                  <% end %>
+                </div>
+                <div class="search-result-card__body">
+                  <h3><%= user.name %></h3>
+                  <p>@<%= user.username %><%= user.occupation.present? ? " · #{user.occupation}" : "" %></p>
+                </div>
+              </a>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if @places.empty? && @books.empty? && @authors.empty? && @users.empty? %>
+        <div class="search-empty">
+          <i class="ph ph-magnifying-glass" style="font-size:48px; color: var(--color-border)"></i>
+          <p>"<%= @query %>" için sonuç bulunamadı.</p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</main>

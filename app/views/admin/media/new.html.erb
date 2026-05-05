@@ -1,0 +1,17 @@
+<% content_for :admin_title, "Yeni Medya Ekle" %>
+
+<div class="admin-card">
+  <form action="/admin/media" method="post">
+    <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px">
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Başlık *</label><input type="text" name="medium[title]" required style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Kaynak *</label><input type="text" name="medium[source]" required placeholder="TRT, YouTube kanalı vb." style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Süre</label><input type="text" name="medium[duration]" placeholder="45 dk" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Tür</label><select name="medium[media_type]" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"><option value="belgesel">Belgesel</option><option value="ders">Ders</option><option value="röportaj">Röportaj</option></select></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Embed ID / URL</label><input type="text" name="medium[embed_id]" placeholder="YouTube video ID veya Archive identifier" style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"></div>
+      <div><label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px">Mekan *</label><select name="medium[place_id]" required style="width:100%; padding:8px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px"><option value="">Seçin</option><% @places.each do |p| %><option value="<%= p.id %>"><%= p.name %></option><% end %></select></div>
+    </div>
+    <button type="submit" class="admin-btn admin-btn--primary">Kaydet</button>
+    <a href="/admin/media" style="margin-left:12px; font-size:13px; color:#6B7280">İptal</a>
+  </form>
+</div>

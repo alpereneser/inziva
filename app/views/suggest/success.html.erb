@@ -1,0 +1,28 @@
+<%# Mekan Önerisi Başarılı — Teşvik edici tasarım %>
+<main class="suggest-page" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:80vh; text-align:center; padding:40px 24px">
+  <div class="suggest-success">
+    <div class="suggest-success__icon">
+      <i class="ph ph-check-circle" style="font-size:48px; color:#4A7C3F"></i>
+    </div>
+    <h1 class="suggest-success__title">Harika, öneriniz alındı!</h1>
+    <p class="suggest-success__desc">Küratör ekibimiz mekanı inceleyecek ve külliyata ekleyecektir. Genellikle 24-48 saat içinde sonuçlanır.</p>
+    <div class="suggest-success__info">
+      <i class="ph ph-envelope"></i>
+      <span>Sonuç hakkında e-posta ile bilgilendirileceksiniz.</span>
+    </div>
+    <div class="suggest-success__actions">
+      <a href="/suggest" class="suggest-nav__btn suggest-nav__btn--back"><i class="ph ph-plus"></i> Başka Mekan Öner</a>
+      <a href="/profile" class="suggest-nav__btn suggest-nav__btn--next"><i class="ph ph-user"></i> Profilime Git</a>
+    </div>
+  </div>
+</main>
+
+<style>
+.suggest-success { max-width: 400px; }
+.suggest-success__icon { margin-bottom: 16px; }
+.suggest-success__title { font-size: 22px; font-weight: 700; color: var(--color-text); margin-bottom: 8px; }
+.suggest-success__desc { font-size: 15px; color: var(--color-secondary); line-height: 1.6; margin-bottom: 20px; }
+.suggest-success__info { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: #F0F4F8; border-radius: var(--radius-md); font-size: 13px; color: var(--color-primary); margin-bottom: 24px; }
+.suggest-success__actions { display: flex; gap: 12px; justify-content: center; }
+</style>
+<script>localStorage.removeItem('inziva_suggest_draft');</script>

@@ -1,0 +1,60 @@
+<%# Giriş Sayfası — Sol form, sağ tanıtım %>
+<main class="auth-layout">
+  <%# Sol: Form %>
+  <div class="auth-layout__form">
+    <div class="auth-form-wrap">
+      <a href="/" class="auth-logo"><img src="/logos/inziva-mavi-logo.png" alt="İnziva" style="height:40px"></a>
+      <h1 class="auth-title">Tekrar hoş geldiniz</h1>
+      <p class="auth-subtitle">Mekan önermek, kaydetmek ve külliyata katkıda bulunmak için giriş yapın.</p>
+
+      <form class="form" action="/login" method="post">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <div class="form__group">
+          <label class="form__label">E-posta</label>
+          <input type="email" name="email" class="form__input" placeholder="ornek@email.com" required>
+        </div>
+        <div class="form__group">
+          <label class="form__label">Şifre</label>
+          <input type="password" name="password" class="form__input" placeholder="••••••••" required>
+        </div>
+        <div class="form__row">
+          <label class="form__checkbox">
+            <input type="checkbox" name="remember_me" value="1"> <span>Beni hatırla</span>
+          </label>
+          <a href="/forgot-password" class="form__link">Şifremi unuttum</a>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary btn--full btn--lg">Giriş Yap</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        <span>Hesabınız yok mu?</span>
+        <a href="/register">Hesap oluştur</a>
+      </div>
+    </div>
+  </div>
+
+  <%# Sağ: Tanıtım %>
+  <div class="auth-layout__hero">
+    <div class="auth-hero-content">
+      <i class="ph ph-book-open-text" style="font-size:48px; opacity:0.9"></i>
+      <h2>Mekanların külliyatını keşfedin</h2>
+      <p>Tarihi yapılar, camiler, kütüphaneler ve tabiat alanları — her mekanın ardındaki hikayeyi, kitapları ve belgeselleri tek bir platformda bulun.</p>
+      <div class="auth-hero-stats">
+        <div class="auth-hero-stat">
+          <span class="auth-hero-stat__number">50+</span>
+          <span class="auth-hero-stat__label">Mekan</span>
+        </div>
+        <div class="auth-hero-stat">
+          <span class="auth-hero-stat__number">120+</span>
+          <span class="auth-hero-stat__label">Kitap</span>
+        </div>
+        <div class="auth-hero-stat">
+          <span class="auth-hero-stat__number">30+</span>
+          <span class="auth-hero-stat__label">Belgesel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

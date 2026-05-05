@@ -1,0 +1,207 @@
+<%# Public Profil — Instagram/Threads tarzı mobil tasarım %>
+<main class="profile-page">
+  <%# === HEADER (Instagram tarzı) === %>
+  <div class="mp-header">
+    <div class="mp-header__top">
+      <a href="javascript:history.back()" class="mp-header__back-link"><i class="ph ph-arrow-left"></i></a>
+      <h2 class="mp-header__username-top"><%= @user.name %></h2>
+      <div class="mp-header__actions-top">
+        <button class="mp-header__icon-btn" id="share-profile-btn"><i class="ph ph-share-fat"></i></button>
+      </div>
+    </div>
+
+    <div class="mp-header__profile-row">
+      <div class="mp-header__avatar">
+        <% if @user.avatar.attached? %>
+          <img src="<%= url_for(@user.avatar) %>" alt="<%= @user.name %>" class="mp-avatar-img">
+        <% elsif @user.avatar_url.present? %>
+          <img src="<%= @user.avatar_url %>" alt="<%= @user.name %>" class="mp-avatar-img">
+        <% else %>
+          <div class="mp-avatar-placeholder"><i class="ph-fill ph-user-circle" style="font-size:72px; color: var(--color-primary)"></i></div>
+        <% end %>
+      </div>
+      <div class="mp-header__stats">
+        <div class="mp-stat">
+          <span class="mp-stat__num"><%= @submitted_places.count %></span>
+          <span class="mp-stat__label">Mekan</span>
+        </div>
+        <div class="mp-stat">
+          <span class="mp-stat__num"><%= @saved_places.count %></span>
+          <span class="mp-stat__label">Kütüphane</span>
+        </div>
+        <div class="mp-stat">
+          <span class="mp-stat__num"><%= @contributions.count %></span>
+          <span class="mp-stat__label">Katkı</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mp-header__info">
+      <h1 class="mp-header__name">
+        <%= @user.name %>
+        <% if @user.badge.present? %>
+          <span class="mp-badge mp-badge--<%= @user.badge %>">
+            <i class="ph-fill ph-<%= @user.badge == 'admin' ? 'crown' : @user.badge == 'curator' ? 'seal-check' : 'star' %>"></i>
+          </span>
+        <% end %>
+      </h1>
+      <p class="mp-header__handle">@<%= @user.username %></p>
+      <% if @user.title.present? || @user.occupation.present? %>
+        <p class="mp-header__title"><%= [@user.title, @user.occupation].compact.reject(&:blank?).join(' · ') %></p>
+      <% end %>
+      <% if @user.bio.present? %>
+        <p class="mp-header__bio"><%= @user.bio %></p>
+      <% end %>
+      <div class="mp-header__meta">
+        <% if @user.institution.present? %>
+          <span><i class="ph ph-buildings"></i> <%= @user.institution %></span>
+        <% end %>
+        <% if @user.city.present? %>
+          <span><i class="ph ph-map-pin"></i> <%= @user.city %></span>
+        <% end %>
+        <% if @user.website.present? %>
+          <span><i class="ph ph-link"></i> <a href="<%= @user.website %>" target="_blank"><%= @user.website.gsub(/https?:\/\//, '').truncate(30) %></a></span>
+        <% end %>
+      </div>
+      <% if @user.interests.present? %>
+        <div class="mp-header__interests">
+          <% @user.interests.split(',').each do |interest| %>
+            <span class="mp-interest"><%= interest.strip %></span>
+          <% end %>
+        </div>
+      <% end %>
+      <p class="mp-header__member-since"><i class="ph ph-calendar"></i> <%= @user.created_at.strftime('%B %Y') %>'den beri üye</p>
+    </div>
+  </div>
+
+  <%# === SEKMELER === %>
+  <div class="mp-tabs">
+    <button class="mp-tab mp-tab--active" data-tab="activity"><i class="ph ph-clock-counter-clockwise"></i> Aktivite</button>
+    <button class="mp-tab" data-tab="places"><i class="ph ph-map-pin"></i> Mekanlar</button>
+    <button class="mp-tab" data-tab="library"><i class="ph ph-heart"></i> Kütüphane</button>
+  </div>
+
+  <%# === AKTİVİTE === %>
+  <div class="mp-content" id="mptab-activity">
+    <% if @activities.any? %>
+      <div class="mp-activity-list">
+        <% @activities.each do |c| %>
+          <div class="mp-activity">
+            <div class="mp-activity__icon">
+              <% case c.contribution_type %>
+              <% when "saved" %>
+                <i class="ph-fill ph-heart" style="color:#E11D48"></i>
+              <% when "place_suggestion" %>
+                <i class="ph-fill ph-map-pin" style="color:var(--color-primary)"></i>
+              <% when "book_suggestion" %>
+                <i class="ph-fill ph-book-open" style="color:var(--color-primary)"></i>
+              <% else %>
+                <i class="ph ph-clock" style="color:var(--color-secondary)"></i>
+              <% end %>
+            </div>
+            <div class="mp-activity__body">
+              <% case c.contribution_type %>
+              <% when "saved" %>
+                <p><strong><%= c.data&.dig("place_name") || "Mekan" %></strong> kütüphanesine ekledi</p>
+              <% when "place_suggestion" %>
+                <p><strong><%= c.data&.dig("name") || "Mekan" %></strong> önerdi</p>
+              <% else %>
+                <p>Katkıda bulundu</p>
+              <% end %>
+              <span class="mp-activity__time"><%= time_ago_in_words(c.created_at) %> önce</span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mp-empty">
+        <i class="ph ph-clock-counter-clockwise" style="font-size:40px; color:var(--color-border)"></i>
+        <h3>Henüz aktivite yok</h3>
+        <p>Bu kullanıcı henüz bir aktivitede bulunmamış.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <%# === ÖNERDİĞİ MEKANLAR === %>
+  <div class="mp-content" id="mptab-places" style="display:none">
+    <% if @submitted_places.any? %>
+      <div class="mp-places-grid">
+        <% @submitted_places.each do |place| %>
+          <a href="/places/<%= place.slug %>" class="mp-place-card">
+            <div class="mp-place-card__img">
+              <% if place.image_url.present? %>
+                <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
+              <% else %>
+                <div class="mp-place-card__placeholder"><i class="ph ph-<%= place.category.icon %>" style="font-size:24px; color:<%= place.category.color %>"></i></div>
+              <% end %>
+            </div>
+            <div class="mp-place-card__body">
+              <span class="mp-place-card__category" style="color:<%= place.category.color %>"><%= place.category.name %></span>
+              <h4 class="mp-place-card__title"><%= place.name %></h4>
+              <span class="mp-place-card__meta"><i class="ph ph-map-pin"></i> <%= place.district %></span>
+            </div>
+          </a>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mp-empty">
+        <i class="ph ph-map-pin" style="font-size:40px; color:var(--color-border)"></i>
+        <h3>Henüz mekan önerisi yok</h3>
+        <p>Bu kullanıcı henüz mekan önermemiş.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <%# === KÜTÜPHANE === %>
+  <div class="mp-content" id="mptab-library" style="display:none">
+    <% if @saved_places.any? %>
+      <div class="mp-places-grid">
+        <% @saved_places.each do |sp| %>
+          <% place = sp.place %>
+          <a href="/places/<%= place.slug %>" class="mp-place-card">
+            <div class="mp-place-card__img">
+              <% if place.image_url.present? %>
+                <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
+              <% else %>
+                <div class="mp-place-card__placeholder"><i class="ph ph-<%= place.category.icon %>" style="font-size:24px; color:<%= place.category.color %>"></i></div>
+              <% end %>
+            </div>
+            <div class="mp-place-card__body">
+              <span class="mp-place-card__category" style="color:<%= place.category.color %>"><%= place.category.name %></span>
+              <h4 class="mp-place-card__title"><%= place.name %></h4>
+              <span class="mp-place-card__meta"><i class="ph ph-map-pin"></i> <%= place.district %></span>
+            </div>
+          </a>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mp-empty">
+        <i class="ph ph-heart" style="font-size:40px; color:var(--color-border)"></i>
+        <h3>Kütüphane boş</h3>
+        <p>Bu kullanıcı henüz mekan kaydetmemiş.</p>
+      </div>
+    <% end %>
+  </div>
+</main>
+
+<script>
+document.querySelectorAll('.mp-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mp-tab').forEach(t => t.classList.remove('mp-tab--active'));
+    tab.classList.add('mp-tab--active');
+    document.querySelectorAll('.mp-content').forEach(c => c.style.display = 'none');
+    document.getElementById('mptab-' + tab.dataset.tab).style.display = 'block';
+  });
+});
+
+// Paylaş butonu
+document.getElementById('share-profile-btn').addEventListener('click', function() {
+  if (navigator.share) {
+    navigator.share({ title: '@<%= @user.username %> — İnziva', url: window.location.href });
+  } else {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+      alert('Profil linki kopyalandı!');
+    });
+  }
+});
+</script>

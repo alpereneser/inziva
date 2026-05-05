@@ -1,0 +1,19 @@
+<%# Şehirler Listesi %>
+<main class="page-container">
+  <div class="page-content">
+    <header class="page-header">
+      <h1 class="page-header__title">Şehirler</h1>
+      <p class="page-header__desc">İnziva'daki tüm şehirler ve mekanları.</p>
+    </header>
+
+    <div class="cities-grid">
+      <% @cities.each do |city| %>
+        <a href="/cities/<%= city.parameterize %>" class="city-card">
+          <i class="ph ph-map-pin" style="font-size:24px; color:var(--color-primary)"></i>
+          <h3><%= city %></h3>
+          <span><%= Place.approved.where(city: city).count %> mekan</span>
+        </a>
+      <% end %>
+    </div>
+  </div>
+</main>

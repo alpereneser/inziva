@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <title>Admin — İnziva</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <%= csrf_meta_tags %>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',system-ui,sans-serif; background:#F9FAFB; color:#1A1A1A; display:flex; min-height:100vh; }
+    a { text-decoration:none; color:inherit; }
+
+    .admin-sidebar { width:240px; background:#1B3A5C; color:white; padding:20px 0; position:fixed; top:0; left:0; bottom:0; overflow-y:auto; }
+    .admin-sidebar__brand { padding:0 20px 20px; font-size:16px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:12px; }
+    .admin-sidebar__brand a { color:white; }
+    .admin-sidebar__nav { display:flex; flex-direction:column; gap:2px; padding:0 8px; }
+    .admin-nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:500; color:rgba(255,255,255,0.7); transition:all 150ms; }
+    .admin-nav-item:hover { background:rgba(255,255,255,0.1); color:white; }
+    .admin-nav-item--active { background:rgba(255,255,255,0.15); color:white; }
+    .admin-nav-item i { font-size:18px; }
+    .admin-nav-divider { height:1px; background:rgba(255,255,255,0.1); margin:8px 12px; }
+    .admin-sidebar__footer { padding:12px 20px; margin-top:auto; border-top:1px solid rgba(255,255,255,0.1); font-size:11px; color:rgba(255,255,255,0.5); }
+
+    .admin-main { margin-left:240px; flex:1; padding:24px 32px; }
+    .admin-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .admin-header h1 { font-size:22px; font-weight:700; }
+    .admin-header__user { display:flex; align-items:center; gap:8px; font-size:13px; color:#6B7280; }
+
+    .admin-card { background:white; border:1px solid #E5E7EB; border-radius:12px; padding:20px; margin-bottom:16px; }
+    .admin-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:12px; margin-bottom:24px; }
+    .admin-stat { background:white; border:1px solid #E5E7EB; border-radius:10px; padding:16px; }
+    .admin-stat__num { font-size:28px; font-weight:700; color:#1B3A5C; }
+    .admin-stat__label { font-size:12px; color:#6B7280; margin-top:2px; }
+
+    .admin-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .admin-table th { text-align:left; padding:10px 12px; background:#F9FAFB; border-bottom:1px solid #E5E7EB; font-weight:600; color:#6B7280; font-size:11px; text-transform:uppercase; letter-spacing:0.04em; }
+    .admin-table td { padding:10px 12px; border-bottom:1px solid #F3F4F6; }
+    .admin-table tr:hover td { background:#F9FAFB; }
+
+    .admin-badge { padding:3px 8px; border-radius:9999px; font-size:11px; font-weight:600; }
+    .admin-badge--pending { background:#FEF3C7; color:#92400E; }
+    .admin-badge--approved { background:#D1FAE5; color:#065F46; }
+    .admin-badge--rejected { background:#FEE2E2; color:#991B1B; }
+    .admin-badge--admin { background:#EDE9FE; color:#5B21B6; }
+    .admin-badge--curator { background:#DBEAFE; color:#1E40AF; }
+    .admin-badge--user { background:#F3F4F6; color:#6B7280; }
+
+    .admin-btn { padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; border:1px solid #E5E7EB; background:white; cursor:pointer; transition:all 150ms; font-family:inherit; }
+    .admin-btn:hover { border-color:#1B3A5C; color:#1B3A5C; }
+    .admin-btn--primary { background:#1B3A5C; color:white; border-color:#1B3A5C; }
+    .admin-btn--primary:hover { background:#2A5580; }
+    .admin-btn--danger { color:#991B1B; border-color:#FCA5A5; }
+    .admin-btn--danger:hover { background:#FEF2F2; }
+    .admin-btn--sm { padding:4px 8px; font-size:11px; }
+
+    .admin-flash { padding:10px 16px; border-radius:8px; font-size:13px; margin-bottom:16px; }
+    .admin-flash--success { background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; }
+    .admin-flash--error { background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; }
+  </style>
+</head>
+<body>
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__brand"><a href="/admin">İnziva Admin</a></div>
+    <nav class="admin-sidebar__nav">
+      <a href="/admin" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'dashboard' %>"><i class="ph ph-chart-bar"></i> Dashboard</a>
+      <a href="/admin/places" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'places' %>"><i class="ph ph-map-pin"></i> Mekanlar</a>
+      <a href="/admin/contributions" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'contributions' %>"><i class="ph ph-git-pull-request"></i> Katkılar</a>
+      <div class="admin-nav-divider"></div>
+      <a href="/admin/books" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'books' %>"><i class="ph ph-book-open"></i> Kitaplar</a>
+      <a href="/admin/media" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'media' %>"><i class="ph ph-film-strip"></i> Medya</a>
+      <a href="/admin/authors" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'authors' %>"><i class="ph ph-user"></i> Yazarlar</a>
+      <a href="/admin/categories" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'categories' %>"><i class="ph ph-squares-four"></i> Kategoriler</a>
+      <% if current_user&.admin? %>
+        <a href="/admin/users" class="admin-nav-item <%= 'admin-nav-item--active' if controller_name == 'users' %>"><i class="ph ph-users"></i> Kullanıcılar</a>
+      <% end %>
+      <div class="admin-nav-divider"></div>
+      <a href="/admin/enrichment" class="admin-nav-item <%= 'admin-nav-item--active' if action_name == 'enrichment' %>"><i class="ph ph-magic-wand"></i> Zenginleştirme</a>
+      <a href="/" class="admin-nav-item"><i class="ph ph-arrow-left"></i> Siteye Dön</a>
+    </nav>
+    <div class="admin-sidebar__footer">
+      <%= current_user&.name %> · <%= current_user&.role&.capitalize %>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1><%= yield :admin_title %></h1>
+      <div class="admin-header__user"><i class="ph ph-user-circle"></i> <%= current_user&.name %></div>
+    </div>
+
+    <% if flash[:notice] %><div class="admin-flash admin-flash--success"><%= flash[:notice] %></div><% end %>
+    <% if flash[:alert] %><div class="admin-flash admin-flash--error"><%= flash[:alert] %></div><% end %>
+
+    <%= yield %>
+  </main>
+</body>
+</html>

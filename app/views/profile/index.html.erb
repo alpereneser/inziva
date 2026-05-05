@@ -1,0 +1,275 @@
+<%# Profil Sayfası — Instagram/Threads tarzı mobil tasarım %>
+<main class="profile-page">
+  <%# === MOBİL PROFİL HEADER (Instagram tarzı) === %>
+  <div class="mp-header">
+    <div class="mp-header__top">
+      <a href="/" class="mp-header__back-link"><i class="ph ph-arrow-left"></i></a>
+      <h2 class="mp-header__username-top"><%= @user.name %></h2>
+      <div class="mp-header__actions-top">
+        <a href="/profile/edit" class="mp-header__icon-btn"><i class="ph ph-gear"></i></a>
+      </div>
+    </div>
+
+    <div class="mp-header__profile-row">
+      <div class="mp-header__avatar">
+        <% if @user.avatar.attached? %>
+          <img src="<%= url_for(@user.avatar) %>" alt="<%= @user.name %>" class="mp-avatar-img">
+        <% elsif @user.avatar_url.present? %>
+          <img src="<%= @user.avatar_url %>" alt="<%= @user.name %>" class="mp-avatar-img">
+        <% else %>
+          <div class="mp-avatar-placeholder"><i class="ph-fill ph-user-circle" style="font-size:72px; color: var(--color-primary)"></i></div>
+        <% end %>
+      </div>
+      <div class="mp-header__stats">
+        <div class="mp-stat">
+          <span class="mp-stat__num"><%= @saved_count %></span>
+          <span class="mp-stat__label">Kayıtlı</span>
+        </div>
+        <div class="mp-stat">
+          <span class="mp-stat__num"><%= @contribution_count %></span>
+          <span class="mp-stat__label">Öneri</span>
+        </div>
+        <div class="mp-stat">
+          <span class="mp-stat__num">0</span>
+          <span class="mp-stat__label">Ziyaret</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mp-header__info">
+      <h1 class="mp-header__name">
+        <%= @user.name %>
+        <% if @user.badge.present? %>
+          <span class="mp-badge mp-badge--<%= @user.badge %>">
+            <i class="ph-fill ph-<%= @user.badge == 'admin' ? 'crown' : @user.badge == 'curator' ? 'seal-check' : 'star' %>"></i>
+          </span>
+        <% end %>
+      </h1>
+      <p class="mp-header__handle">@<%= @user.username %></p>
+      <% if @user.occupation.present? || @user.title.present? %>
+        <p class="mp-header__title"><%= [@user.title, @user.occupation].compact.reject(&:blank?).join(' · ') %></p>
+      <% end %>
+      <% if @user.bio.present? %>
+        <p class="mp-header__bio"><%= @user.bio %></p>
+      <% end %>
+      <div class="mp-header__meta">
+        <% if @user.institution.present? %>
+          <span><i class="ph ph-buildings"></i> <%= @user.institution %></span>
+        <% end %>
+        <% if @user.city.present? %>
+          <span><i class="ph ph-map-pin"></i> <%= @user.city %></span>
+        <% end %>
+        <% if @user.website.present? %>
+          <span><i class="ph ph-link"></i> <a href="<%= @user.website %>" target="_blank"><%= @user.website.gsub(/https?:\/\//, '').truncate(30) %></a></span>
+        <% end %>
+      </div>
+      <% if @user.interests.present? %>
+        <div class="mp-header__interests">
+          <% @user.interests.split(',').each do |interest| %>
+            <span class="mp-interest"><%= interest.strip %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="mp-header__buttons">
+      <a href="/profile/edit" class="mp-btn mp-btn--edit"><i class="ph ph-pencil-simple"></i> Profili Düzenle</a>
+      <button class="mp-btn mp-btn--share" id="share-own-profile"><i class="ph ph-export"></i></button>
+    </div>
+  </div>
+
+  <%# Profil Tamamla Banner %>
+  <% if @show_complete_banner %>
+    <div class="mp-complete-banner">
+      <div class="mp-complete-banner__progress">
+        <div class="mp-complete-banner__bar" style="width:<%= [(@user.bio.present? ? 33 : 0) + (@user.interests.present? ? 33 : 0) + ((@user.avatar.attached? || @user.avatar_url.present?) ? 34 : 0), 100].min %>%"></div>
+      </div>
+      <p>Profilinizi tamamlayın — daha güvenilir görünün</p>
+      <div class="mp-complete-banner__steps">
+        <span class="<%= 'done' if @user.bio.present? %>"><i class="ph ph-<%= @user.bio.present? ? 'check-circle' : 'circle' %>"></i> Biyografi</span>
+        <span class="<%= 'done' if @user.interests.present? %>"><i class="ph ph-<%= @user.interests.present? ? 'check-circle' : 'circle' %>"></i> İlgi alanları</span>
+        <span class="<%= 'done' if @user.avatar.attached? || @user.avatar_url.present? %>"><i class="ph ph-<%= (@user.avatar.attached? || @user.avatar_url.present?) ? 'check-circle' : 'circle' %>"></i> Fotoğraf</span>
+      </div>
+    </div>
+  <% end %>
+
+  <%# === SEKMELER (Threads tarzı — ikon tabanlı) === %>
+  <div class="mp-tabs">
+    <button class="mp-tab mp-tab--active" data-tab="activity"><i class="ph ph-clock-counter-clockwise"></i> Aktivite</button>
+    <button class="mp-tab" data-tab="suggestions"><i class="ph ph-paper-plane-tilt"></i> Öneriler</button>
+    <button class="mp-tab" data-tab="settings"><i class="ph ph-gear"></i> Ayarlar</button>
+  </div>
+
+  <%# === AKTİVİTE === %>
+  <div class="mp-content" id="mptab-activity">
+    <% activities = @user.contributions.recent.limit(20) %>
+    <% if activities.any? %>
+      <div class="mp-activity-list">
+        <% activities.each do |c| %>
+          <div class="mp-activity">
+            <div class="mp-activity__icon">
+              <% case c.contribution_type %>
+              <% when "saved" %>
+                <i class="ph-fill ph-heart" style="color:#E11D48"></i>
+              <% when "place_suggestion" %>
+                <i class="ph-fill ph-map-pin" style="color:var(--color-primary)"></i>
+              <% when "book_suggestion" %>
+                <i class="ph-fill ph-book-open" style="color:var(--color-primary)"></i>
+              <% else %>
+                <i class="ph ph-clock" style="color:var(--color-secondary)"></i>
+              <% end %>
+            </div>
+            <div class="mp-activity__body">
+              <% case c.contribution_type %>
+              <% when "saved" %>
+                <p><strong><%= c.data&.dig("place_name") || "Mekan" %></strong> kütüphanenize eklendi</p>
+              <% when "place_suggestion" %>
+                <p><strong><%= c.data&.dig("name") || "Mekan" %></strong> önerisi gönderildi</p>
+              <% else %>
+                <p>Katkı: <%= c.contribution_type %></p>
+              <% end %>
+              <span class="mp-activity__time"><%= time_ago_in_words(c.created_at) %> önce</span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mp-empty">
+        <i class="ph ph-clock-counter-clockwise" style="font-size:40px; color:var(--color-border)"></i>
+        <h3>Henüz aktivite yok</h3>
+        <p>Mekanları kaydettiğinizde ve önerdiğinizde aktiviteleriniz burada görünecek.</p>
+        <a href="/" class="mp-btn mp-btn--edit" style="margin-top:12px"><i class="ph ph-compass"></i> Keşfetmeye Başla</a>
+      </div>
+    <% end %>
+  </div>
+
+  <%# === ÖNERİLERİM === %>
+  <div class="mp-content" id="mptab-suggestions" style="display:none">
+    <% suggestions = @user.contributions.where(contribution_type: "place_suggestion").recent %>
+    <% if suggestions.any? %>
+      <div class="mp-suggestions">
+        <% suggestions.each do |c| %>
+          <div class="mp-suggestion">
+            <div class="mp-suggestion__left">
+              <i class="ph ph-map-pin" style="color:var(--color-primary)"></i>
+            </div>
+            <div class="mp-suggestion__body">
+              <strong><%= c.data&.dig("name") || "Mekan" %></strong>
+              <span class="mp-suggestion__date"><%= c.created_at.strftime('%d.%m.%Y') %></span>
+              <% if c.rejected? && c.reject_reason.present? %>
+                <p class="mp-suggestion__reason"><%= c.reject_reason %></p>
+              <% end %>
+            </div>
+            <div class="mp-suggestion__status">
+              <span class="mp-status mp-status--<%= c.status %>">
+                <% if c.status == "pending" %>
+                  <i class="ph ph-hourglass"></i> Bekliyor
+                <% elsif c.status == "approved" %>
+                  <i class="ph ph-check-circle"></i> Onaylandı
+                <% else %>
+                  <i class="ph ph-x-circle"></i> Reddedildi
+                <% end %>
+              </span>
+              <% if c.rejected? %>
+                <a href="/suggest?retry=<%= c.id %>" class="mp-retry-btn"><i class="ph ph-arrow-counter-clockwise"></i></a>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mp-empty">
+        <i class="ph ph-paper-plane-tilt" style="font-size:40px; color:var(--color-border)"></i>
+        <h3>Henüz öneri göndermediniz</h3>
+        <p>Bildiğiniz anlamlı mekanları önerin, külliyata katkıda bulunun.</p>
+        <a href="/suggest" class="mp-btn mp-btn--edit" style="margin-top:12px"><i class="ph ph-plus"></i> Mekan Öner</a>
+      </div>
+    <% end %>
+  </div>
+
+  <%# === AYARLAR === %>
+  <div class="mp-content" id="mptab-settings" style="display:none">
+    <div class="mp-settings-group">
+      <h4>Hesap</h4>
+      <div class="mp-settings-list">
+        <a href="/profile/edit" class="mp-settings-item">
+          <i class="ph ph-user"></i>
+          <span>Profili Düzenle</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+        <a href="/profile/account" class="mp-settings-item">
+          <i class="ph ph-lock"></i>
+          <span>Hesap Ayarları</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+        <a href="/profile/export" class="mp-settings-item">
+          <i class="ph ph-download-simple"></i>
+          <span>Verilerimi İndir</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+      </div>
+    </div>
+    <div class="mp-settings-group">
+      <h4>Bilgi</h4>
+      <div class="mp-settings-list">
+        <a href="/about" class="mp-settings-item">
+          <i class="ph ph-info"></i>
+          <span>Hakkında</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+        <a href="/privacy" class="mp-settings-item">
+          <i class="ph ph-shield-check"></i>
+          <span>Gizlilik Politikası</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+        <a href="/terms" class="mp-settings-item">
+          <i class="ph ph-file-text"></i>
+          <span>Kullanım Şartları</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+        <a href="/faq" class="mp-settings-item">
+          <i class="ph ph-question"></i>
+          <span>SSS</span>
+          <i class="ph ph-caret-right"></i>
+        </a>
+      </div>
+    </div>
+    <div class="mp-settings-group">
+      <form action="/logout" method="post" style="margin:0">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="_method" value="delete">
+        <button type="submit" class="mp-settings-item mp-settings-item--danger">
+          <i class="ph ph-sign-out"></i>
+          <span>Çıkış Yap</span>
+          <i class="ph ph-caret-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+document.querySelectorAll('.mp-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mp-tab').forEach(t => t.classList.remove('mp-tab--active'));
+    tab.classList.add('mp-tab--active');
+    document.querySelectorAll('.mp-content').forEach(c => c.style.display = 'none');
+    document.getElementById('mptab-' + tab.dataset.tab).style.display = 'block';
+  });
+});
+
+// Paylaş butonu
+var shareBtn = document.getElementById('share-own-profile');
+if (shareBtn) {
+  shareBtn.addEventListener('click', function() {
+    var shareUrl = window.location.origin + '/u/<%= @user.username %>';
+    if (navigator.share) {
+      navigator.share({ title: '@<%= @user.username %> — İnziva', url: shareUrl });
+    } else {
+      navigator.clipboard.writeText(shareUrl).then(function() {
+        alert('Profil linki kopyalandı!');
+      });
+    }
+  });
+}
+</script>

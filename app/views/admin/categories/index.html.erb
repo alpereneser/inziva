@@ -1,0 +1,19 @@
+<% content_for :admin_title, "Kategori Yönetimi" %>
+
+<div class="admin-card">
+  <table class="admin-table">
+    <thead><tr><th>Sıra</th><th>İkon</th><th>İsim</th><th>Slug</th><th>Renk</th><th>Mekan Sayısı</th></tr></thead>
+    <tbody>
+      <% @categories.each do |cat| %>
+        <tr>
+          <td><%= cat.position %></td>
+          <td><i class="ph ph-<%= cat.icon %>" style="font-size:20px; color:<%= cat.color %>"></i></td>
+          <td><strong><%= cat.name %></strong></td>
+          <td><code><%= cat.slug %></code></td>
+          <td><span style="display:inline-block; width:16px; height:16px; border-radius:4px; background:<%= cat.color %>"></span> <%= cat.color %></td>
+          <td><%= cat.places.count %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
