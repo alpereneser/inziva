@@ -29,7 +29,7 @@ gem "sitemap_generator"
 gem "friendly_id"
 
 # E-posta (Resend)
-gem "resend", "~> 0.17"
+gem "resend", "~> 1.3"
 
 # Frontend — Hotwire + Propshaft
 gem "propshaft"
