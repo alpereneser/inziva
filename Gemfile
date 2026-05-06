@@ -17,7 +17,7 @@ gem "tzinfo-data", platforms: %i[windows jruby]
 gem "dotenv-rails"
 
 # Pagination
-gem "pagy", "~> 9.0", require: "pagy"
+gem "pagy", "~> 43.5", require: "pagy"
 
 # PostGIS — Mekansal sorgular
 gem "activerecord-postgis-adapter"
