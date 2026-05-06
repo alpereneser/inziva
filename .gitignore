@@ -46,3 +46,9 @@ docs/NEWCONTEXT.md
 
 # Kamal secrets
 .kamal/secrets
+
+# Eski statik görseller (Active Storage kullanılıyor)
+/public/places/
+
+# Yandex doğrulama (public'te kalmalı, kök dizinde gereksiz)
+/yandex_*.html

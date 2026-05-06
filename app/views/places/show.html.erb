@@ -10,9 +10,15 @@
   <meta property="og:description" content="<%= @place.description %>">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://inziva.net/places/<%= @place.slug %>">
-  <% if @place.image_url.present? %>
+  <% if @place.hero_image.attached? %>
+    <meta property="og:image" content="https://inziva.net<%= url_for(@place.hero_image) %>">
+  <% elsif @place.image_url.present? %>
     <meta property="og:image" content="<%= @place.image_url %>">
+  <% else %>
+    <meta property="og:image" content="https://inziva.net/logos/inziva-beyaz-arkaplan-logo.png">
   <% end %>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="article:section" content="<%= @place.category.name %>">
 <% end %>
 <main class="place-page">
