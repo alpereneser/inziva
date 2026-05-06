@@ -20,15 +20,11 @@
         <h1 class="author-page-header__name"><%= @author.name %></h1>
         <div class="author-page-header__badges">
           <% if @author.expertise.present? %><span class="author-badge"><i class="ph ph-briefcase"></i> <%= @author.expertise %></span><% end %>
-          <% if @author.era.present? %><span class="author-badge"><i class="ph ph-clock-counter-clockwise"></i> <%= @author.era %></span><% end %>
+          <% if @author.birth_year.present? %><span class="author-badge"><i class="ph ph-calendar"></i> <%= @author.birth_year %></span><% end %>
         </div>
       </div>
-      <% if @author.birth_year.present? %>
-        <p class="author-page-header__dates"><i class="ph ph-calendar"></i> <%= @author.birth_year %></p>
-      <% end %>
-      <p class="author-page-header__bio"><%= @author.bio %></p>
-      <% if @author.long_bio.present? %>
-        <div class="author-page-header__long-bio"><%= @author.long_bio %></div>
+      <% if @author.bio.present? %>
+        <p class="author-page-header__bio"><%= @author.bio %></p>
       <% end %>
     </header>
 
@@ -54,7 +50,9 @@
           <% @places.each do |place| %>
             <a href="/places/<%= place.slug %>" class="explore-card">
               <div class="explore-card__image">
-                <% if place.image_url.present? %>
+                <% if place.hero_image.attached? %>
+                  <img src="<%= url_for(place.hero_image) %>" alt="<%= place.name %>" loading="lazy">
+                <% elsif place.image_url.present? %>
                   <img src="<%= place.image_url %>" alt="<%= place.name %>" loading="lazy">
                 <% else %>
                   <div class="explore-card__image-placeholder"><i class="ph ph-<%= place.category.icon %>" style="font-size:36px; color:<%= place.category.color %>"></i></div>

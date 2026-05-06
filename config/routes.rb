@@ -11,6 +11,11 @@ Rails.application.routes.draw do
 
   root "home#index"
 
+  # RSS Feeds
+  get "feed", to: "feeds#index", defaults: { format: :xml }
+  get "feed/places", to: "feeds#places", defaults: { format: :xml }
+  get "feed/:category", to: "feeds#category", defaults: { format: :xml }
+
   # Mekan detay sayfası
   get "places/:id", to: "places#show", as: :place
 

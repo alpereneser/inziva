@@ -2,10 +2,13 @@
 <main class="page-container">
   <div class="page-content">
     <header class="search-page-header">
-      <form action="/search" method="get" class="search-page-form">
-        <i class="ph ph-magnifying-glass"></i>
-        <input type="text" name="q" value="<%= @query %>" class="search-page-input" placeholder="Mekan, kitap veya yazar ara..." autofocus>
-      </form>
+      <div class="mobile-search" style="margin-bottom:12px">
+        <form action="/search" method="get" class="mobile-search__bar">
+          <i class="ph ph-magnifying-glass" style="font-size:18px; color: var(--color-secondary)"></i>
+          <input type="text" name="q" value="<%= @query %>" class="mobile-search__input" placeholder="Mekan, kitap veya yazar ara..." autofocus>
+        </form>
+        <a href="/?mode=map" class="mobile-search__map-btn"><i class="ph ph-map-trifold"></i></a>
+      </div>
       <% if @query.present? %>
         <p class="search-page-info">"<strong><%= @query %></strong>" için sonuçlar</p>
       <% end %>

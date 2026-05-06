@@ -98,20 +98,6 @@
       <% end %>
     </header>
 
-    <%# Mobil Aksiyon Satırı (iOS/Airbnb tarzı) %>
-    <div class="place-mobile-actions">
-      <% if logged_in? %>
-        <form action="/saved/<%= @place.id %>" method="post" style="flex:1; margin:0">
-          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-          <button type="submit" class="place-mobile-actions__btn"><i class="ph ph-heart"></i> Kaydet</button>
-        </form>
-      <% else %>
-        <button class="place-mobile-actions__btn" data-auth-required><i class="ph ph-heart"></i> Kaydet</button>
-      <% end %>
-      <button class="place-mobile-actions__btn" onclick="sharePlace()"><i class="ph ph-share-network"></i> Paylaş</button>
-      <a href="https://www.google.com/maps/dir/?api=1&destination=<%= @place.latitude %>,<%= @place.longitude %>" target="_blank" class="place-mobile-actions__btn"><i class="ph ph-navigation-arrow"></i> Yol Tarifi</a>
-    </div>
-
     <%# Sekmeler + Aksiyon İkonları %>
     <div class="place-tabs-wrapper">
       <div class="place-tabs">
@@ -361,6 +347,20 @@
           <% end %>
         </div>
       </div>
+
+      <%# Mobil Aksiyon Satırı (sayfanın en altında) %>
+      <div class="place-mobile-actions">
+        <% if logged_in? %>
+          <form action="/saved/<%= @place.id %>" method="post" style="flex:1; margin:0">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <button type="submit" class="place-mobile-actions__btn"><i class="ph ph-heart"></i> Kaydet</button>
+          </form>
+        <% else %>
+          <button class="place-mobile-actions__btn" data-auth-required><i class="ph ph-heart"></i> Kaydet</button>
+        <% end %>
+        <button class="place-mobile-actions__btn" onclick="sharePlace()"><i class="ph ph-share-network"></i> Paylaş</button>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= @place.latitude %>,<%= @place.longitude %>" target="_blank" class="place-mobile-actions__btn"><i class="ph ph-navigation-arrow"></i> Yol Tarifi</a>
+      </div>
     </div>
   </div>
 
@@ -395,7 +395,18 @@
     </article>
   </div>
 
-  <%# Mobil sticky bar kaldırıldı — standart bottom-nav kullanılıyor %>
+  <%# Mobil Sticky Bottom Bar — Katkıda Bulun (Airbnb Reserve tarzı) %>
+  <div class="place-sticky-bottom">
+    <div class="place-sticky-bottom__info">
+      <span>Külliyata katkıda bulun</span>
+      <strong><%= @place.name %></strong>
+    </div>
+    <% if logged_in? %>
+      <button class="place-sticky-bottom__btn" onclick="openModal('book')"><i class="ph ph-plus"></i> Katkıda Bulun</button>
+    <% else %>
+      <button class="place-sticky-bottom__btn" data-auth-required><i class="ph ph-plus"></i> Katkıda Bulun</button>
+    <% end %>
+  </div>
 </main>
 
 <% unless logged_in? %>

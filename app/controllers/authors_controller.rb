@@ -11,7 +11,7 @@ class AuthorsController < ApplicationController
 
     set_meta_tags(
       title: "#{@author.name} — Eserleri ve Külliyatı",
-      description: @author.bio
+      description: @author.bio.presence || "#{@author.name} hakkında bilgi ve eserleri."
     )
   end
 end

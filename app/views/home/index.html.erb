@@ -9,6 +9,7 @@
       <i class="ph ph-magnifying-glass" style="font-size:18px; color: var(--color-secondary)"></i>
       <input type="text" name="q" class="mobile-search__input" placeholder="Mekan, kitap veya yazar ara..." autocomplete="off">
     </form>
+    <button class="mobile-search__map-btn" onclick="switchMode('map')"><i class="ph ph-map-trifold"></i></button>
   </div>
   <div class="category-bar">
     <div class="category-bar__scroll">
@@ -99,13 +100,11 @@
         </a>
       <% end %>
 
-      <%# Infinite scroll — Turbo Frame grid içinde %>
+      <%# Infinite scroll — JavaScript IntersectionObserver %>
       <% if @has_more %>
-        <turbo-frame id="places-page-<%= @page + 1 %>" src="/?page=<%= @page + 1 %><%= "&category=#{params[:category]}" if params[:category] %>" loading="lazy" style="grid-column: 1 / -1; display: contents;">
-          <div style="text-align:center; padding:32px 0; grid-column: 1 / -1;">
-            <div style="width:24px; height:24px; border:3px solid #E5E7EB; border-top-color:var(--color-primary); border-radius:50%; animation:spin 0.6s linear infinite; margin:0 auto"></div>
-          </div>
-        </turbo-frame>
+        <div id="infinite-scroll-trigger" data-next-page="<%= @page + 1 %>" data-category="<%= params[:category] %>" style="grid-column: 1 / -1; text-align:center; padding:32px 0;">
+          <div style="width:24px; height:24px; border:3px solid #E5E7EB; border-top-color:var(--color-primary); border-radius:50%; animation:spin 0.6s linear infinite; margin:0 auto"></div>
+        </div>
       <% end %>
     </div>
 
@@ -177,9 +176,9 @@
   <button class="locate-btn" id="locate-btn"><i class="ph ph-crosshair" style="font-size:20px"></i></button>
 </div>
 <aside class="side-panel" id="side-panel">
-  <div class="side-panel__header"><h3 class="side-panel__title">Mekanlar</h3><span class="side-panel__count"><%= @places.count %></span></div>
+  <div class="side-panel__header"><h3 class="side-panel__title">Mekanlar</h3><span class="side-panel__count"><%= @map_places.count %></span></div>
   <div class="side-panel__list">
-    <% @places.each do |place| %>
+    <% @map_places.each do |place| %>
       <a href="/places/<%= place.slug %>" class="side-panel__card">
         <div class="side-panel__card-icon" style="color:<%= place.category.color %>"><i class="ph ph-<%= place.category.icon %>" style="font-size:20px"></i></div>
         <div class="side-panel__card-body"><h4 class="side-panel__card-title"><%= place.name %></h4><p class="side-panel__card-meta"><%= place.category.name %></p></div>
@@ -220,14 +219,22 @@ if (modeToggle) modeToggle.addEventListener('click', () => switchMode(currentMod
 const navMapLink = document.getElementById('nav-map-link');
 if (navMapLink) navMapLink.addEventListener('click', (e) => { e.preventDefault(); switchMode('map'); });
 
-const places = [<% @places.each do |p| %>{ lat:<%= p.latitude %>,lng:<%= p.longitude %>,slug:"<%= p.slug %>",name:"<%= j(p.name) %>",icon:"<%= p.category.icon %>",color:"<%= p.category.color %>",era:"<%= p.era_period %>",category:"<%= p.category.name %>",district:"<%= j(p.district) %>" },<% end %>];
+const places = [<% @map_places.each do |p| %>{ lat:<%= p.latitude %>,lng:<%= p.longitude %>,slug:"<%= p.slug %>",name:"<%= j(p.name) %>",icon:"<%= p.category.icon %>",color:"<%= p.category.color %>",era:"<%= p.era_period %>",category:"<%= p.category.name %>",district:"<%= j(p.district || '') %>" },<% end %>];
 let mapMarkers = [];
 
 function initMap() {
   if (mapInitialized) return; mapInitialized = true;
-  map = new maplibregl.Map({ container:'map', style:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', center:[28.974,41.012], zoom:13, attributionControl:false });
+  map = new maplibregl.Map({ container:'map', style:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', center:[32.0,39.0], zoom:4, attributionControl:false });
   if (window.innerWidth >= 1024) map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
-  map.on('load', () => renderMapMarkers(places));
+  map.on('load', function() {
+    renderMapMarkers(places);
+    // Tüm mekanları kapsayan bounds'a fit et
+    if (places.length > 0) {
+      var bounds = new maplibregl.LngLatBounds();
+      places.forEach(function(p) { bounds.extend([p.lng, p.lat]); });
+      map.fitBounds(bounds, {padding: 50, maxZoom: 12});
+    }
+  });
 
   // Haritaya tıklayınca popup kapat
   map.on('click', (e) => {
@@ -302,4 +309,35 @@ if (lb) lb.addEventListener('click', () => { if ('geolocation' in navigator) nav
 if (new URLSearchParams(window.location.search).get('mode') === 'map') {
   switchMode('map');
 }
+
+// Infinite Scroll — IntersectionObserver
+(function() {
+  function setupInfiniteScroll() {
+    var trigger = document.getElementById('infinite-scroll-trigger');
+    if (!trigger) return;
+
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          observer.unobserve(trigger);
+          var page = trigger.dataset.nextPage;
+          var category = trigger.dataset.category;
+          var url = '/?page=' + page + (category ? '&category=' + category : '');
+
+          fetch(url, {headers: {'Accept': 'text/html'}})
+            .then(function(r) { return r.text(); })
+            .then(function(html) {
+              var grid = document.querySelector('.explore-grid');
+              trigger.remove();
+              grid.insertAdjacentHTML('beforeend', html);
+              setupInfiniteScroll(); // Sonraki trigger için tekrar kur
+            });
+        }
+      });
+    }, {rootMargin: '200px'});
+
+    observer.observe(trigger);
+  }
+  setupInfiniteScroll();
+})();
 </script>

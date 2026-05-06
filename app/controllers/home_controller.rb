@@ -15,8 +15,11 @@ class HomeController < ApplicationController
 
     @featured = Place.approved.includes(:category, :place_books, :media, hero_image_attachment: :blob).order("RANDOM()").first unless @page > 1
 
+    # Harita için tüm mekanlar (limit yok)
+    @map_places = Place.approved.includes(:category)
+
     if @page > 1
-      render partial: "home/places_page", layout: false
+      render partial: "home/places_cards", layout: false
     else
       set_meta_tags(
         title: "Keşfet",

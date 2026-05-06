@@ -43,3 +43,6 @@ docs/NEWCONTEXT.md
 
 # Deploy scriptleri (sunucu tarafı)
 /scripts/
+
+# Kamal secrets
+.kamal/secrets

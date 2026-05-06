@@ -60,7 +60,7 @@ html, body {
   --space-lg: 24px;
   --space-xl: 32px;
 
-  --header-height: 100px;
+  --header-height: 110px;
   --bottom-bar-height: 64px;
 }
 
@@ -92,6 +92,27 @@ html, body {
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   transition: all 150ms ease;
+}
+
+.mobile-search__map-btn {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 18px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+/* Search sayfasında harita butonu her zaman göster */
+.page-container .mobile-search__map-btn {
+  display: flex;
 }
 
 .mobile-search__bar:focus-within {
@@ -3538,6 +3559,15 @@ html, body {
   border: 1px solid transparent;
 }
 
+@media (max-width: 767px) {
+  .fihrist__letter {
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+}
+
 .fihrist__letter:hover {
   background: #F3F4F6;
   border-color: var(--color-border);
@@ -5925,6 +5955,27 @@ html, body {
   margin-bottom: 24px;
 }
 
+@media (max-width: 767px) {
+  .topics-section {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 10px;
+    padding-bottom: 4px;
+    margin: 0 -16px 20px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .topics-section::-webkit-scrollbar { display: none; }
+  .topic-card {
+    min-width: 200px;
+    flex-shrink: 0;
+    padding: 14px 16px;
+  }
+  .topic-card__name { font-size: 14px; margin-bottom: 6px; }
+  .topic-card__stats { gap: 8px; font-size: 12px; }
+}
+
 .topic-card {
   padding: 20px;
   border: 1px solid var(--color-border);
@@ -7288,6 +7339,23 @@ a.contributor:hover {
   margin-top: 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+  .comparison-table-wrap {
+    margin-left: -16px;
+    margin-right: -16px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .comparison-table th,
+  .comparison-table td {
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
 }
 
 .comparison-table {
@@ -8036,38 +8104,67 @@ a.contributor:hover {
 
   .place-richness { margin-top: 8px; }
 
-  /* Sekmeler — sticky, kompakt */
-  .place-tabs {
+  /* Sekmeler — sticky, belirgin (Airbnb tarzı) */
+  .place-tabs-wrapper {
     position: sticky;
     top: 0;
     z-index: 10;
     background: var(--color-surface);
-    margin: 12px 0 0;
-    padding: 0 16px;
-    border-top: 1px solid var(--color-border);
     border-bottom: 1px solid var(--color-border);
+    margin: 0 -16px;
+    padding: 0;
+    flex-direction: column;
+    gap: 0;
   }
 
+  .place-tabs {
+    position: relative;
+    top: auto;
+    z-index: auto;
+    background: none;
+    margin: 0;
+    padding: 0 4px;
+    border: none;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .place-tabs::-webkit-scrollbar { display: none; }
+
   .place-tab {
-    padding: 11px 10px;
+    padding: 12px 10px;
     font-size: 12px;
+    font-weight: 600;
     gap: 4px;
+    color: var(--color-secondary);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .place-tab--active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
   }
 
   .place-tab i { font-size: 14px; }
 
-  /* Tab içerik */
+  .place-actions-inline { display: none; }
+
+  /* Tab içerik — daha geniş, nefes alan */
   .place-tab-content {
-    padding: 14px 16px;
+    padding: 20px 16px;
   }
 
   /* Makale */
   .place-article {
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.75;
   }
 
-  .place-article p { margin-bottom: 12px; }
+  .place-article p { margin-bottom: 14px; }
 
   /* Infobox */
   .place-infobox {
@@ -8114,7 +8211,7 @@ a.contributor:hover {
   .place-related__name { font-size: 13px; }
   .place-related__meta { font-size: 10px; }
 
-  .place-contribute { margin-bottom: 16px; padding: 12px; }
+  .place-contribute { margin-bottom: 16px; padding: 12px; display: none; }
   .place-contribute__title { font-size: 13px; }
   .place-contribute__desc { font-size: 11px; margin-bottom: 8px; }
   .place-contribute__btns { gap: 6px; }
@@ -8125,6 +8222,61 @@ a.contributor:hover {
   .place-contributors__list { gap: 12px; }
   .place-contributors__item strong { font-size: 12px; }
   .place-contributors__item span { font-size: 10px; }
+
+  /* Sticky bottom bar — Katkıda Bulun (Airbnb Reserve tarzı) */
+  .place-sticky-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  }
+
+  .place-sticky-bottom__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .place-sticky-bottom__info span {
+    display: block;
+    font-size: 11px;
+    color: var(--color-secondary);
+  }
+
+  .place-sticky-bottom__info strong {
+    display: block;
+    font-size: 13px;
+    color: var(--color-text);
+  }
+
+  .place-sticky-bottom__btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 20px;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Bottom bar olduğu için içerik altına padding ekle */
+  .place-bottom {
+    padding-bottom: 80px !important;
+  }
 
   .place-bottom-actions {
     margin-top: 12px;
@@ -8579,7 +8731,6 @@ a.contributor:hover {
   cursor: pointer;
 }
 
-/* Mobil aksiyon satırı */
 @media (max-width: 767px) {
   .place-actions-inline {
     display: none;
@@ -8594,8 +8745,9 @@ a.contributor:hover {
   .place-mobile-actions {
     display: flex;
     gap: 8px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-border);
+    padding: 16px 0;
+    border-top: 1px solid var(--color-border);
+    margin-top: 16px;
   }
 
   .place-mobile-actions__btn {
@@ -8604,9 +8756,9 @@ a.contributor:hover {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 10px 12px;
+    padding: 12px 12px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--color-surface);
     font-size: 12px;
     font-weight: 500;
@@ -9574,3 +9726,154 @@ body {
 .city-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .city-card h3 { font-size: 16px; font-weight: 600; color: var(--color-text); }
 .city-card span { font-size: 12px; color: var(--color-secondary); }
+
+/* Sticky bottom bar — varsayılan gizli (sadece mobilde gösterilir) */
+.place-sticky-bottom {
+  display: none;
+}
+
+/* ============================================================
+   MOBİL ANASAYFA — Airbnb tarzı kompakt tasarım
+   ============================================================ */
+@media (max-width: 639px) {
+  /* Featured card — mobilde gizle */
+  .featured-card {
+    display: none;
+  }
+
+  /* Harita butonu header'da — floating toggle gizle */
+  .mode-toggle {
+    display: none;
+  }
+
+  /* Arama yanı harita butonu */
+  .mobile-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-search__map-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Explore grid — 2'li kompakt grid */
+  .explore-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Harita butonu mobilde göster */
+  .mobile-search__map-btn {
+    display: flex !important;
+  }
+
+  /* Kart görseli — daha kısa */
+  .explore-card__image {
+    height: 120px;
+  }
+
+  .explore-card__image img {
+    height: 120px;
+  }
+
+  /* Kart body — kompakt */
+  .explore-card__body {
+    padding: 8px 10px 10px;
+  }
+
+  .explore-card__title {
+    font-size: 13px;
+    line-height: 1.3;
+    margin-bottom: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .explore-card__meta {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  /* Açıklama — mobilde gizle (yer kazanmak için) */
+  .explore-card__desc {
+    display: none;
+  }
+
+  /* Footer — kompakt */
+  .explore-card__footer {
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .explore-card__arrow {
+    display: none;
+  }
+
+  /* Badge — küçült */
+  .explore-card__badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    top: 6px;
+    left: 6px;
+  }
+
+  /* Era badge — gizle */
+  .explore-card__meta .place-era-badge {
+    display: none;
+  }
+
+  /* Bugün Tarihte — alta taşı, kompakt */
+  .today-section {
+    margin-top: 16px;
+  }
+
+  /* Hero section (giriş yapmamışlar) — kompakt */
+  .hero-section {
+    padding: 24px 16px;
+  }
+
+  .hero-title {
+    font-size: 20px;
+  }
+}
+
+/* Turbo Drive progress bar — her zaman en üstte */
+.turbo-progress-bar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 99999 !important;
+  height: 3px !important;
+  background-color: var(--color-primary) !important;
+}
+
+/* Arama sayfası — mobilde kompakt */
+@media (max-width: 639px) {
+  .search-page-header {
+    margin-bottom: 16px;
+  }
+  .search-page-form {
+    padding: 11px 16px;
+    background: #F3F4F6;
+    border: 1px solid transparent;
+  }
+  /* Arama sayfasında footer gizle (mobilde) */
+  .page-container ~ .rich-footer {
+    display: none;
+  }
+}

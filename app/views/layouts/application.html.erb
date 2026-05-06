@@ -25,6 +25,9 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%# RSS Feed Discovery %>
+    <link rel="alternate" type="application/rss+xml" title="İnziva — Yeni Mekanlar" href="https://inziva.net/feed">
+
     <%= yield :head %>
 
     <link rel="icon" href="/favicon/favicon.ico" sizes="any">
@@ -344,6 +347,7 @@
             <a href="/privacy">Gizlilik</a>
             <a href="/terms">Kullanım Şartları</a>
             <a href="/faq">SSS</a>
+            <a href="/feed" title="RSS Feed"><i class="ph ph-rss"></i> RSS</a>
           </nav>
         </div>
         </div>

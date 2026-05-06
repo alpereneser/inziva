@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title><%= @title %></title>
+    <link>https://inziva.net</link>
+    <description><%= @description %></description>
+    <language>tr</language>
+    <lastBuildDate><%= @places.first&.updated_at&.rfc2822 || Time.current.rfc2822 %></lastBuildDate>
+    <atom:link href="https://inziva.net<%= request.path %>" rel="self" type="application/rss+xml"/>
+    <image>
+      <url>https://inziva.net/logos/inziva-mavi-logo.png</url>
+      <title><%= @title %></title>
+      <link>https://inziva.net</link>
+    </image>
+    <% @places.each do |place| %>
+    <item>
+      <title><%= place.name %></title>
+      <link>https://inziva.net/places/<%= place.slug %></link>
+      <guid isPermaLink="true">https://inziva.net/places/<%= place.slug %></guid>
+      <pubDate><%= place.created_at.rfc2822 %></pubDate>
+      <dc:creator>İnziva</dc:creator>
+      <category><%= place.category.name %></category>
+      <description><![CDATA[<%= place.description %>]]></description>
+      <content:encoded><![CDATA[
+        <p><strong><%= place.name %></strong> — <%= place.district %>, <%= place.city %></p>
+        <p><%= place.description %></p>
+        <% if place.long_description.present? %>
+          <% place.long_description.split("Kaynaklar:").first.split("\n\n").first(2).each do |para| %>
+            <p><%= para %></p>
+          <% end %>
+        <% end %>
+        <p><em>Kategori: <%= place.category.name %> · Yıl: <%= place.year %> · <%= place.era_period %></em></p>
+        <p><a href="https://inziva.net/places/<%= place.slug %>">Detaylı bilgi için tıklayın →</a></p>
+      ]]></content:encoded>
+    </item>
+    <% end %>
+  </channel>
+</rss>
