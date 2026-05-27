@@ -44,7 +44,7 @@ gem "solid_queue"
 gem "solid_cable"
 
 # Dosya işleme
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 
 # Deploy
 gem "kamal"
